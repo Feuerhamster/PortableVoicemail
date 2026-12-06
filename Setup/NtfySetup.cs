@@ -1,4 +1,3 @@
-using Microsoft.Extensions.Options;
 using PortableVoicemail.Models;
 using PortableVoicemail.Services;
 
@@ -10,8 +9,9 @@ public static class NtfySetup
     {
         services.AddOptions<NtfyConfig>()
             .BindConfiguration(NtfyConfig.ConfigKey)
+            .ValidateDataAnnotations()
             .ValidateOnStart();
-        
+
         services.AddHttpClient<INtfyService, NtfyService>();
         return services;
     }

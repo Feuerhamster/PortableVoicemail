@@ -3,7 +3,7 @@ using PortableVoicemail.Setup;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllersWithViews().AddViewLocalization();;
+builder.Services.AddControllersWithViews().AddViewLocalization();
 
 builder.Services.AddMemoryCache();
 builder.Services.AddAppLocalization();

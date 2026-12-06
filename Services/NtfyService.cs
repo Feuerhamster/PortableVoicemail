@@ -33,31 +33,27 @@ public class NtfyService : INtfyService
     private readonly IKeyService _keyService;
 
     public string FullTopic { get; }
-    
-    public bool IsEnabled => _config.Enabled;
 
-    private readonly UriBuilder TopicUrl;
+    public bool IsEnabled => _config.Enabled;
     
+    private readonly Uri TopicUrl;
+
     private readonly IStringLocalizer<Translations> _localizer;
-    
+
     public NtfyService(HttpClient httpClient, IOptions<NtfyConfig> options, IKeyService keyService, IStringLocalizer<Translations> localizer, ILogger<NtfyService> logger)
     {
         this._config = options.Value;
         this._keyService = keyService;
         this._localizer = localizer;
-        
+
         this._httpClient = httpClient;
+
         this._httpClient.BaseAddress = new Uri(this._config.Url);
         this._httpClient.Timeout = TimeSpan.FromSeconds(10);
-        
+
         this.FullTopic = this.GenerateSecureTopic(this._config.TopicName);
-        
-        this.TopicUrl = new UriBuilder
-        {
-            Scheme = "ntfy",
-            Host = this._config.Url,
-            Path = this.FullTopic
-        };
+
+        this.TopicUrl = new Uri(this._httpClient.BaseAddress, this.FullTopic);
 
         if (!string.IsNullOrWhiteSpace(this._config.Token))
         {
@@ -81,35 +77,41 @@ public class NtfyService : INtfyService
     public PngByteQRCode GetQrCode()
     {
         using var generator = new QRCodeGenerator();
-        using var data = generator.CreateQrCode(this.TopicUrl.ToString(), QRCodeGenerator.ECCLevel.M);
+
+        var ntfyHandlerUri = new UriBuilder()
+        {
+            Scheme = "ntfy",
+            Host = this.TopicUrl.Host,
+            Path = this.TopicUrl.AbsolutePath
+        };
+        
+        using var data = generator.CreateQrCode(ntfyHandlerUri.ToString(), QRCodeGenerator.ECCLevel.M);
         return new PngByteQRCode(data);
     }
 
     public async Task<Result> SendNotification(VoicemailMetadata metadata, CancellationToken ct = default)
     {
         var culture = CultureInfo.GetCultureInfo(_config.Language);
-        CultureInfo.CurrentCulture = culture;
-        CultureInfo.CurrentUICulture = culture;
-        
+
         var caller = string.IsNullOrEmpty(metadata.CallerIdentity.Name)
             ? metadata.CallerIdentity.Number
             : $"{metadata.CallerIdentity.Name} [{metadata.CallerIdentity.Number}]";
-        
-        var message = string.Format(CultureInfo.CurrentCulture,
+
+        var message = string.Format(culture,
             metadata.IsVoicemail
-                ? this._localizer["Notifications.VoicemailBody"]
-                : this._localizer["Notifications.MissedCallBody"],
+                ? this._localizer.GetString("Notifications.VoicemailBody", culture)
+                : this._localizer.GetString("Notifications.MissedCallBody", culture),
             caller);
-        
+
         using var request = new HttpRequestMessage(
             HttpMethod.Post,
             this.TopicUrl.ToString())
         {
             Content = new StringContent(message)
         };
-        
-        request.Headers.Add("Title", this._localizer["Notifications.Title"]);
-        
+
+        request.Headers.Add("Title", this._localizer.GetString("Notifications.Title", culture));
+
         using var response = await this._httpClient.SendAsync(request, ct);
 
         if (response.IsSuccessStatusCode)
@@ -118,7 +120,7 @@ public class NtfyService : INtfyService
         }
         else
         {
-            return Result.Failure(response.ReasonPhrase);
+            return Result.Failure(response.ReasonPhrase ?? $"HTTP {(int)response.StatusCode}");
         }
     }
 }

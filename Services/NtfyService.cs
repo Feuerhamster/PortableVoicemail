@@ -1,0 +1,124 @@
+using System.Globalization;
+using System.Net.Http.Headers;
+using System.Security.Cryptography;
+using System.Text;
+using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Options;
+using PortableVoicemail.Models;
+using PortableVoicemail.Resources;
+using PortableVoicemail.Utils;
+using QRCoder;
+
+namespace PortableVoicemail.Services;
+
+public interface INtfyService
+{
+    public Task<Result> SendNotification(VoicemailMetadata metadata, CancellationToken ct = default);
+
+    public PngByteQRCode GetQrCode();
+    
+    public string FullTopic { get; }
+    
+    public bool IsEnabled { get; }
+}
+
+public class NtfyService : INtfyService
+{
+    private readonly HttpClient _httpClient;
+    
+    private readonly NtfyConfig _config;
+    
+    private readonly IKeyService _keyService;
+
+    public string FullTopic { get; }
+    
+    public bool IsEnabled => _config.Enabled;
+
+    private readonly UriBuilder TopicUrl;
+    
+    private readonly IStringLocalizer<Translations> _localizer;
+    
+    public NtfyService(HttpClient httpClient, IOptions<NtfyConfig> options, IKeyService keyService, IStringLocalizer<Translations> localizer, ILogger<NtfyService> logger)
+    {
+        this._config = options.Value;
+        this._keyService = keyService;
+        this._localizer = localizer;
+        
+        this._httpClient = httpClient;
+        this._httpClient.BaseAddress = new Uri(this._config.Url);
+        this._httpClient.Timeout = TimeSpan.FromSeconds(10);
+        
+        this.FullTopic = this.GenerateSecureTopic(this._config.TopicName);
+        
+        this.TopicUrl = new UriBuilder
+        {
+            Scheme = "ntfy",
+            Host = this._config.Url,
+            Path = this.FullTopic
+        };
+
+        if (!string.IsNullOrWhiteSpace(this._config.Token))
+        {
+            this._httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", this._config.Token);
+        }
+    }
+
+    private const int TopicSuffixBytes = 24;
+    
+    public string GenerateSecureTopic(string topicName)
+    {
+        var key = this._keyService.GenerateDerivedSecret("ntfy-topic", 32);
+        
+        var hash = HMACSHA256.HashData(key, Encoding.UTF8.GetBytes($"ntfy-topic:{topicName}"));
+        
+        var suffix = WebEncoders.Base64UrlEncode(hash.AsSpan(0, TopicSuffixBytes));
+
+        return $"{topicName}_{suffix}";
+    }
+
+    public PngByteQRCode GetQrCode()
+    {
+        using var generator = new QRCodeGenerator();
+        using var data = generator.CreateQrCode(this.TopicUrl.ToString(), QRCodeGenerator.ECCLevel.M);
+        return new PngByteQRCode(data);
+    }
+
+    public async Task<Result> SendNotification(VoicemailMetadata metadata, CancellationToken ct = default)
+    {
+        var culture = CultureInfo.GetCultureInfo(_config.Language);
+        CultureInfo.CurrentCulture = culture;
+        CultureInfo.CurrentUICulture = culture;
+        
+        var caller = string.IsNullOrEmpty(metadata.CallerIdentity.Name)
+            ? metadata.CallerIdentity.Number
+            : $"{metadata.CallerIdentity.Name} [{metadata.CallerIdentity.Number}]";
+        
+        var message = string.Format(CultureInfo.CurrentCulture,
+            metadata.IsVoicemail
+                ? this._localizer["Notifications.VoicemailBody"]
+                : this._localizer["Notifications.MissedCallBody"],
+            caller);
+        
+        using var request = new HttpRequestMessage(
+            HttpMethod.Post,
+            this.TopicUrl.ToString())
+        {
+            Content = new StringContent(message)
+        };
+        
+        request.Headers.Add("Title", this._localizer["Notifications.Title"]);
+        
+        using var response = await this._httpClient.SendAsync(request, ct);
+
+        if (response.IsSuccessStatusCode)
+        {
+            return Result.Ok();
+        }
+        else
+        {
+            return Result.Failure(response.ReasonPhrase);
+        }
+    }
+}

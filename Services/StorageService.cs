@@ -1,5 +1,4 @@
 using System.Text.Json;
-using Microsoft.Extensions.Caching.Hybrid;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
 using PortableVoicemail.Models;
@@ -84,9 +83,7 @@ public class StorageService(IOptions<VoicemailConfig> config, ILogger<StorageSer
         
         foreach (var dir in Directory.EnumerateDirectories(_dataDir))
         {
-            var dirName = Path.GetDirectoryName(dir);
-            
-            if (dirName is null) continue;
+            var dirName = Path.GetFileName(dir);
 
             if (!Guid.TryParse(dirName, out var id)) continue;
 
@@ -102,12 +99,22 @@ public class StorageService(IOptions<VoicemailConfig> config, ILogger<StorageSer
 
     public async Task<Result<VoicemailMetadata>> GetVoicemail(Guid id)
     {
-        if (cache.TryGetValue<VoicemailMetadata>(id, out var cachedVoicemail))
+        var cacheKey = this.VoicemailCacheKey(id);
+        if (cache.TryGetValue<VoicemailMetadata>(cacheKey, out var cachedVoicemail))
         {
             return new Result<VoicemailMetadata>(cachedVoicemail);
         }
+
+        var voicemail = await this.ResolveVoicemail(id);
+
+        if (voicemail.IsFailed)
+        {
+            return Result<VoicemailMetadata>.Failure(voicemail);
+        }
         
-        return await this.ResolveVoicemail(id);
+        cache.Set(this.VoicemailCacheKey(id), voicemail.Value);
+        
+        return Result<VoicemailMetadata>.Success(voicemail.Value);
     }
     
     private async Task<Result<VoicemailMetadata>> ResolveVoicemail(Guid id)
@@ -131,11 +138,11 @@ public class StorageService(IOptions<VoicemailConfig> config, ILogger<StorageSer
             
             var hasAudio = Path.Exists(this.AudioFilePath(id));
             var isSeen = Path.Exists(this.ReadMarkerPath(id));
-            
+
             var audioPath = hasAudio ? this.AudioFilePath(id) : null;
-            
+
             var voicemailMeta = new VoicemailMetadata(storedMeta, hasAudio, isSeen, audioPath);
-            
+
             return new Result<VoicemailMetadata>(voicemailMeta);
         }
         catch (Exception e)
@@ -167,7 +174,7 @@ public class StorageService(IOptions<VoicemailConfig> config, ILogger<StorageSer
                 File.Delete(markerPath);
             }
             
-            cache.Remove(id);
+            cache.Remove(this.VoicemailCacheKey(id));
             
             return Result.Ok();
         }
@@ -189,7 +196,7 @@ public class StorageService(IOptions<VoicemailConfig> config, ILogger<StorageSer
         {
             Directory.Delete(dir, recursive: true);
             
-            cache.Remove(id);
+            cache.Remove(this.VoicemailCacheKey(id));
             return Result.Ok();
         }
         catch (Exception e)
@@ -253,7 +260,7 @@ public class StorageService(IOptions<VoicemailConfig> config, ILogger<StorageSer
         try
         {
             Directory.Delete(dir, recursive: true);
-            cache.Remove(id);
+            cache.Remove(this.VoicemailCacheKey(id));
             return Result.Ok();
         }
         catch (Exception e)

@@ -1,4 +1,6 @@
+using PortableVoicemail.Services;
 using PortableVoicemail.Setup;
+using SIPSorcery;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -8,11 +10,15 @@ builder.Services.AddControllersWithViews().AddViewLocalization();
 builder.Services.AddMemoryCache();
 builder.Services.AddAppLocalization();
 builder.Services.AddNtfy();
+builder.Services.AddSingleton<IStorageService, StorageService>();
+builder.Services.AddSingleton<IStatusService, StatusService>();
+builder.Services.AddSingleton<IKeyService, KeyService>();
+builder.Services.AddCallManagement();
 
 var app = builder.Build();
 
-
-
+// route SIPSorcery internal logging into the app's console format
+LogFactory.Set(app.Services.GetRequiredService<ILoggerFactory>());
 
 
 // Configure the HTTP request pipeline.

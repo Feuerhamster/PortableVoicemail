@@ -8,26 +8,34 @@ namespace PortableVoicemail.Services.CallManagement;
 
 public class SipBackgroundService(
     IOptions<SipConfig> config,
+    IVoicemailCallService callService,
     IStatusService statusService,
     ILogger<SipBackgroundService> logger) : BackgroundService
 {
-    
     private SIPTransport _sipTransport;
     private SIPRegistrationUserAgent? _registration;
     private SIPUserAgent _sipUserAgent;
-    
+
     protected override async Task ExecuteAsync(CancellationToken ct)
     {
         var transport = CreateSipTransport();
         
-        transport.SIPTransportRequestReceived += OnTransportRequestReceived;
+        _registration = this.RegisterSipUserAgent(transport);
+        _sipTransport = transport;
         
         var sipUserAgent = new SIPUserAgent(transport, null);
-
-        this._registration = this.RegisterSipUserAgent(transport);
-        this._sipTransport = transport;
-        this._sipUserAgent = sipUserAgent;
         
+        sipUserAgent.OnIncomingCall += (ua, invite) => callService.HandleIncomingCallAsync(ua, invite);
+
+        //sipUserAgent.OnCallHungup += _ => callService.HandleHungUp();
+        sipUserAgent.OnDtmfTone += (tone, _) => callService.HandleDtmfTone(tone);
+
+        _sipUserAgent = sipUserAgent;
+
+        logger.LogInformation(
+            "SIP transport listening on UDP {Port}, registrar {Registrar} (re-register every {Expiry}s)",
+            config.Value.ListenPort, config.Value.Registrar, config.Value.RegistrationExpirySeconds);
+
         try
         {
             await Task.Delay(Timeout.Infinite, ct);
@@ -36,6 +44,8 @@ public class SipBackgroundService(
         {
             // cancellation fired -> graceful shutdown
         }
+
+        await StopSipAsync();
     }
 
     private SIPTransport CreateSipTransport()
@@ -47,7 +57,7 @@ public class SipBackgroundService(
             // overwrite contact host for nat when run in docker container
             transport.ContactHost = config.Value.PublicIp;
         }
-        
+
         transport.AddSIPChannel(new SIPUDPChannel(new IPEndPoint(IPAddress.Any, config.Value.ListenPort)));
 
         return transport;
@@ -62,7 +72,7 @@ public class SipBackgroundService(
             config.Value.Registrar,
             config.Value.RegistrationExpirySeconds,
             sendUsernameInContactHeader: true);
-        
+
         registration.RegistrationSuccessful += (uri, _) =>
         {
             logger.LogInformation("SIP registration successful: {Uri}", uri);
@@ -83,52 +93,10 @@ public class SipBackgroundService(
             logger.LogWarning("SIP registration removed: {Uri}", uri);
             statusService.SetRegistration(false, uri?.ToString(), "registration removed");
         };
-        
+
         registration.Start();
 
         return registration;
-    }
-    
-    /// <summary>
-    /// Answers stray requests the user agent does not handle
-    /// </summary>
-    private async Task OnTransportRequestReceived(SIPEndPoint localEndPoint, SIPEndPoint remoteEndPoint, SIPRequest request)
-    {
-        try
-        {
-            switch (request.Method)
-            {
-                case SIPMethodsEnum.OPTIONS or SIPMethodsEnum.REGISTER:
-                    await ReplyAsync(request, SIPResponseStatusCodesEnum.Ok);
-                    return;
-                case SIPMethodsEnum.BYE:
-                    // a BYE for a call we never had — the user agent answers BYEs for its own dialogs itself
-                    await ReplyAsync(request, SIPResponseStatusCodesEnum.CallLegTransactionDoesNotExist);
-                    return;
-                case SIPMethodsEnum.INFO:
-                {
-                    var infoResponse = await callService.HandleInfoAsync(request)
-                                       ?? SIPResponse.GetResponse(request, SIPResponseStatusCodesEnum.CallLegTransactionDoesNotExist, null);
-                    await _sipTransport!.SendResponseAsync(infoResponse);
-                    return;
-                }
-                case SIPMethodsEnum.INVITE when this._sipUserAgent is { IsCallActive: true }:
-                    // second caller while a recording is active — the user agent drops these silently
-                    await ReplyAsync(request, SIPResponseStatusCodesEnum.BusyHere);
-                    logger.LogInformation("Busy: rejected call from {From} while another call is active", request.GetCallerNumber());
-                    break;
-            }
-        }
-        catch (Exception e)
-        {
-            logger.LogWarning("Error handling {Method} request: {Message}", request.Method, e.Message);
-        }
-    }
-
-    private async Task ReplyAsync(SIPRequest request, SIPResponseStatusCodesEnum status)
-    {
-        var response = SIPResponse.GetResponse(request, status, null);
-        await _sipTransport!.SendResponseAsync(response);
     }
 
     /// <summary>
@@ -140,7 +108,7 @@ public class SipBackgroundService(
         {
             return;
         }
-        
+
         var deregistered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         void Done() => deregistered.TrySetResult();
 
@@ -166,7 +134,7 @@ public class SipBackgroundService(
 
         try
         {
-            if (this._sipUserAgent.IsCallActive)
+            if (this._sipUserAgent?.IsCallActive == true)
             {
                 callService.HangupActiveCall();
             }

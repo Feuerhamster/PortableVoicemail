@@ -11,10 +11,14 @@ public interface IStorageService
 {
     public Task<Result> SetReadMarker(Guid id, bool isSeen);
     public Result<VoicemailDraft> CreateVoicemailDraft();
-    public Task<Result> SaveVoicemail(VoicemailMetadata meta);
+    public Task<Result> SaveVoicemail(StoredVoicemailMetadata meta);
     public Task<Result<IReadOnlyList<VoicemailMetadata>>> ListVoicemails();
     public Task<Result<VoicemailMetadata>> GetVoicemail(Guid id);
     public Result DeleteAllMessagesAsync();
+    
+    public Result DeleteVoicemailAudioFile(Guid id);
+    
+    public Result DeleteVoicemailDraft(Guid id);
 }
 
 public class StorageService(IOptions<VoicemailConfig> config, ILogger<StorageService> logger, IMemoryCache cache) : IStorageService
@@ -50,7 +54,7 @@ public class StorageService(IOptions<VoicemailConfig> config, ILogger<StorageSer
         }
     }
 
-    public async Task<Result> SaveVoicemail(VoicemailMetadata meta)
+    public async Task<Result> SaveVoicemail(StoredVoicemailMetadata meta)
     {
         var dir = this.VoicemailDirectory(meta.Id);
         if (!Directory.Exists(dir))
@@ -144,7 +148,7 @@ public class StorageService(IOptions<VoicemailConfig> config, ILogger<StorageSer
     
     public async Task<Result> SetReadMarker(Guid id, bool isSeen)
     {
-        var folderPath = this.MetadataPath(id);
+        var folderPath = this.VoicemailDirectory(id);
         if (!Directory.Exists(folderPath))
         {
             return Result.Failure($"not_found");
@@ -203,12 +207,53 @@ public class StorageService(IOptions<VoicemailConfig> config, ILogger<StorageSer
             {
                 Directory.Delete(folder, recursive: true);
             }
-            
+
             if (cache is MemoryCache concrete)
             {
                 concrete.Clear();
             }
-            
+
+            return Result.Ok();
+        }
+        catch (Exception e)
+        {
+            return Result.Failure(e);
+        }
+    }
+
+    public Result DeleteVoicemailAudioFile(Guid id)
+    {
+        var audioPath = this.AudioFilePath(id);
+
+        if (!File.Exists(audioPath))
+        {
+            return Result.Ok(); // nothing to delete — the promise "file is gone" holds
+        }
+
+        try
+        {
+            File.Delete(audioPath);
+            return Result.Ok();
+        }
+        catch (Exception e)
+        {
+            return Result.Failure(e);
+        }
+    }
+
+    public Result DeleteVoicemailDraft(Guid id)
+    {
+        var dir = this.VoicemailDirectory(id);
+
+        if (!Directory.Exists(dir))
+        {
+            return Result.Ok(); // already gone — deleting twice is not an error for a draft
+        }
+
+        try
+        {
+            Directory.Delete(dir, recursive: true);
+            cache.Remove(id);
             return Result.Ok();
         }
         catch (Exception e)

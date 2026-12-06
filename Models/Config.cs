@@ -22,6 +22,10 @@ public class SipConfig
     [Range(1, 65535, ErrorMessage = "range")]
     public int ListenPort { get; set; } = 5060;
 
+    // Must be even: RTP data on this port, RTCP on port + 1.
+    [Range(1024, 65534, ErrorMessage = "range")]
+    public int RtpPort { get; set; } = 40000;
+
     // Public IPv4 for NAT deployments. Empty → auto-detect.
     public string? PublicIp { get; set; }
 }

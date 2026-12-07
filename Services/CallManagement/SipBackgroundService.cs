@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.RegularExpressions;
 using Microsoft.Extensions.Options;
 using PortableVoicemail.Models;
 using SIPSorcery.SIP;
@@ -15,12 +16,14 @@ public class SipBackgroundService(
     private SIPTransport _sipTransport;
     private SIPRegistrationUserAgent? _registration;
     private SIPUserAgent _sipUserAgent;
-
     protected override async Task ExecuteAsync(CancellationToken ct)
     {
         var transport = CreateSipTransport();
         
         _registration = this.RegisterSipUserAgent(transport);
+        
+        transport.SIPTransportRequestReceived += OnTransportRequestReceived;
+        
         _sipTransport = transport;
         
         var sipUserAgent = new SIPUserAgent(transport, null);
@@ -97,6 +100,43 @@ public class SipBackgroundService(
         registration.Start();
 
         return registration;
+    }
+    
+    private static readonly Regex InfoDtmfRegex = new(@"Signal=([0-9*#])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+    /// <summary>
+    /// Workaround for sip servers handling dtmf tones as sip info requests (FritzBox does that for some reason)
+    /// </summary>
+    private async Task OnTransportRequestReceived(SIPEndPoint localEndPoint, SIPEndPoint remoteEndPoint, SIPRequest request)
+    {
+        if (request.Method != SIPMethodsEnum.INFO)
+        {
+            return;
+        }
+        
+        var contentType = request.Header.ContentType?.Trim();
+
+        if (contentType == null || !contentType.Contains("dtmf", StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+        
+        var match = InfoDtmfRegex.Match(request.Body);
+
+        if (match.Success)
+        {
+            // * and # are sent as codes 10 and 11
+            var dtmf = match.Groups[1].Value switch
+            {
+                "*" => (byte)10,
+                "#" => (byte)11,
+                var d => byte.Parse(d)
+            };
+
+            callService.HandleDtmfTone(dtmf);
+        }
+        
+        await _sipTransport!.SendResponseAsync(SIPResponse.GetResponse(request, SIPResponseStatusCodesEnum.Ok, null));
     }
 
     /// <summary>

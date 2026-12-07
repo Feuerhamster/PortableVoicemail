@@ -21,4 +21,22 @@
     <data name="Timing.JustNow" xml:space="preserve">
         <value>Gerade eben</value>
     </data>
+    <data name="Notifications.Title" xml:space="preserve">
+        <value>☎ PortableVoicemail</value>
+    </data>
+    <data name="Notifications.VoicemailBody" xml:space="preserve">
+        <value>Neue Sprachnachricht von {0}</value>
+    </data>
+    <data name="Notifications.MissedCallBody" xml:space="preserve">
+        <value>Verpasster Anruf von {0}</value>
+    </data>
+    <data name="Page.Messages.Title" xml:space="preserve">
+        <value>Nachrichten</value>
+    </data>
+    <data name="Common.Status.Online" xml:space="preserve">
+        <value>Verbunden</value>
+    </data>
+    <data name="Common.Status.Offline" xml:space="preserve">
+        <value>Nicht verbunden</value>
+    </data>
 </root>

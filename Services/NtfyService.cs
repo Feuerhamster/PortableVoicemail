@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Localization;
@@ -54,6 +55,8 @@ public class NtfyService : INtfyService
         this.FullTopic = this.GenerateSecureTopic(this._config.TopicName);
 
         this.TopicUrl = new Uri(this._httpClient.BaseAddress, this.FullTopic);
+        
+        logger.LogInformation($"NtfyService initialized with topic: {this.TopicUrl}");
 
         if (!string.IsNullOrWhiteSpace(this._config.Token))
         {
@@ -61,7 +64,7 @@ public class NtfyService : INtfyService
         }
     }
 
-    private const int TopicSuffixBytes = 24;
+    private const int TopicSuffixBytes = 8;
     
     public string GenerateSecureTopic(string topicName)
     {
@@ -69,7 +72,7 @@ public class NtfyService : INtfyService
         
         var hash = HMACSHA256.HashData(key, Encoding.UTF8.GetBytes($"ntfy-topic:{topicName}"));
         
-        var suffix = WebEncoders.Base64UrlEncode(hash.AsSpan(0, TopicSuffixBytes));
+        var suffix = Convert.ToHexString(hash.AsSpan(0, TopicSuffixBytes));
 
         return $"{topicName}_{suffix}";
     }
@@ -91,28 +94,21 @@ public class NtfyService : INtfyService
 
     public async Task<Result> SendNotification(VoicemailMetadata metadata, CancellationToken ct = default)
     {
-        var culture = CultureInfo.GetCultureInfo(_config.Language);
-
-        var caller = string.IsNullOrEmpty(metadata.CallerIdentity.Name)
-            ? metadata.CallerIdentity.Number
-            : $"{metadata.CallerIdentity.Name} [{metadata.CallerIdentity.Number}]";
-
-        var message = string.Format(culture,
+        if (!this._config.Enabled) return Result.Ok();
+        
+        var message = 
             metadata.IsVoicemail
-                ? this._localizer.GetString("Notifications.VoicemailBody", culture)
-                : this._localizer.GetString("Notifications.MissedCallBody", culture),
-            caller);
+                ? this._localizer.GetString("Notifications.VoicemailBody", metadata.CallerIdentity.Handle)
+                : this._localizer.GetString("Notifications.MissedCallBody", metadata.CallerIdentity.Handle);
 
-        using var request = new HttpRequestMessage(
-            HttpMethod.Post,
-            this.TopicUrl.ToString())
+        var payload = new NtfyMessage()
         {
-            Content = new StringContent(message)
+            Topic = this.FullTopic,
+            Title = this._localizer.GetString("Notifications.Title"),
+            Message = message,
         };
 
-        request.Headers.Add("Title", this._localizer.GetString("Notifications.Title", culture));
-
-        using var response = await this._httpClient.SendAsync(request, ct);
+        using var response = await this._httpClient.PostAsJsonAsync(string.Empty, payload, cancellationToken: ct);
 
         if (response.IsSuccessStatusCode)
         {
@@ -122,5 +118,20 @@ public class NtfyService : INtfyService
         {
             return Result.Failure(response.ReasonPhrase ?? $"HTTP {(int)response.StatusCode}");
         }
+    }
+    
+    private sealed class NtfyMessage
+    {
+        [JsonPropertyName("topic")]
+        public string Topic { get; set; } = string.Empty;
+
+        [JsonPropertyName("title")]
+        public string Title { get; set; } = string.Empty;
+
+        [JsonPropertyName("message")]
+        public string Message { get; set; } = string.Empty;
+
+        [JsonPropertyName("click")]
+        public string? Click { get; set; }
     }
 }

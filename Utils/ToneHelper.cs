@@ -14,9 +14,9 @@ public static class ToneAudioHelper
 
     public static byte[] PausePcm { get; } = new byte[(int)(SampleRate * 0.4 * 2)];
 
-    public static byte[] BeepPcm { get; } = GenerateTone(800, 0.3, 0.5);
+    public static byte[] BeepPcm { get; } = GenerateTone(784, 0.2, 0.5);
 
-    public static byte[] ConfirmationTonePcm { get; } = GenerateTone(600, 0.3, 0.7);
+    public static byte[] ConfirmationTonePcm { get; } = GenerateTone(587, 0.2, 0.7);
 
     /// <summary>
     /// Loads and verifies a wav audio file and returns raw pcm bytes

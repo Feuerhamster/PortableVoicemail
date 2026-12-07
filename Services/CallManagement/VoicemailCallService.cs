@@ -59,18 +59,22 @@ public class VoicemailCallService(
         var caller = invite.GetCallerIdentity();
         if (uas.IsCancelled)
         {
-            logger.LogInformation("Call from {Number}: cancelled before answer", caller.Number);
+            logger.LogInformation("Call from {Handle}: cancelled before answer", caller.Handle);
             return;
         }
+        
+        logger.LogInformation("Accepted call from {Handle}", caller.Handle);
 
         var draftResult = storage.CreateVoicemailDraft();
         if (draftResult.IsFailed)
         {
-            logger.LogError("Call from {Number}: no storage available: {Details}", caller.Number, draftResult.FailureDetails);
+            logger.LogError("Call from {Handle}: no storage available: {Details}", caller.Handle, draftResult.FailureDetails);
             uas.Reject(SIPResponseStatusCodesEnum.ServiceUnavailable, "no storage available");
             return;
         }
         var draft = draftResult.Value!;
+        
+        logger.LogInformation("Call from {Handle} is handled as {CallId}", caller.Handle, draft.Id);
 
         var call = new VoicemailCall(
             userAgent, uas, draft, _greetingPcm, _voicemailConfig, _sipConfig.RtpPort,
@@ -96,33 +100,38 @@ public class VoicemailCallService(
              caller,
              timestamp,
              invite.Header.CallId, 
-             result.Outcome == CallOutcome.Voicemail ? "PCMU/PCMA" : null);
+             result.OutcomeAction == CallOutcomeAction.SaveVoicemail ? "PCMU/PCMA" : null);
 
          var savedResult = await storage.SaveVoicemail(metadata);
          
          if (savedResult.IsFailed)
          {
              logger.LogError("Call {CallId}: could not store message: {Details}", draft.Id, savedResult.FailureDetails);
-             this.DeleteDraft(draft);
+             this.DeleteVoicemailDirectory(draft);
              return;
          }
 
-         switch (result.Outcome)
+         if (result.RecordingDuration > 0 && result.RecordingDurationBelowMinimum)
          {
-             case CallOutcome.Voicemail:
-                 logger.LogInformation("Call {CallId}: stored voicemail {Id} ({Duration:F1}s)", draft.Id, draft.Id, result.RecordingDuration);
+             logger.LogInformation("Call {Id}: recording duration is below minimum ({Duration:F1}s)", draft.Id, result.RecordingDuration);
+         }
+
+         switch (result.OutcomeAction)
+         {
+             case CallOutcomeAction.SaveVoicemail:
+                 logger.LogInformation("Call {CallId}: stored voicemail {Id} ({Duration:F1}s), operation completed", draft.Id, draft.Id, result.RecordingDuration);
+                 await NotifyAsync(metadata.Id);
                  break;
-             case CallOutcome.MissedCall:
+             case CallOutcomeAction.SaveBlankVoicemail:
                  this.DeleteRecordingFile(metadata.Id);
-                 logger.LogInformation("Call {Id}: missed call logged ({Duration:F1}s)", draft.Id, result.RecordingDuration);
+                 await NotifyAsync(metadata.Id);
+                 logger.LogInformation("Call {Id}: stored as missed call, operation completed", draft.Id);
                  break;
              default:
-                 this.DeleteDraft(draft);
-                 logger.LogInformation("Call {CallId}: recording too short ({Duration:F1}s), discarded", draft.Id, result.RecordingDuration);
+                 this.DeleteVoicemailDirectory(draft);
+                 logger.LogInformation("Call {CallId}: discarded voicemail, operation completed", draft.Id);
                  break;
          }
-         
-         //await NotifyAsync(metadata.Id);
     }
 
     public void HangupActiveCall()
@@ -162,19 +171,30 @@ public class VoicemailCallService(
         }
     }
     
+    /// <summary>
+    /// Deletes a reording file for a call. can also be executed if there is no file, will just return nothing.
+    /// </summary>
+    /// <param name="callId"></param>
     private void DeleteRecordingFile(Guid callId)
     {
         var deleteResult = storage.DeleteVoicemailAudioFile(callId);
         if (deleteResult.IsFailed)
         {
-            logger.LogError("Call {CallId}: could not delete the recording after privacy abort: {Details}",
-                callId, deleteResult.FailureDetails);
+            if (deleteResult.FailureType == EFailureType.Unexpected)
+            {
+                logger.LogError("Call {CallId}: could not delete recording: {Details}",
+                    callId, deleteResult.FailureDetails);
+            }
+
+            return;
         }
+        
+        logger.LogInformation("Call {Id}: audio recording file deleted", callId);
     }
 
-    private void DeleteDraft(VoicemailDraft draft)
+    private void DeleteVoicemailDirectory(VoicemailDraft draft)
     {
-        var deleteResult = storage.DeleteVoicemailDraft(draft.Id);
+        var deleteResult = storage.DeleteVoicemailDirectory(draft.Id);
         if (deleteResult.IsFailed)
         {
             logger.LogWarning("Could not delete draft folder of call {CallId}: {Details}",

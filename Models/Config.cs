@@ -22,12 +22,19 @@ public class SipConfig
     [Range(1, 65535, ErrorMessage = "range")]
     public int ListenPort { get; set; } = 5060;
 
-    // Must be even: RTP data on this port, RTCP on port + 1.
+    // RTP data on this port, RTCP on port + 1
     [Range(1024, 65534, ErrorMessage = "range")]
     public int RtpPort { get; set; } = 40000;
 
-    // Public IPv4 for NAT deployments. Empty → auto-detect.
+    // Public IPv4 for NAT deployments. Empty -> auto-detect
     public string? PublicIp { get; set; }
+}
+
+public enum DefaultGreetingVoiceType
+{
+    Androgynous,
+    Feminine,
+    Masculine,
 }
 
 /// <summary>Voicemail recording and storage settings.</summary>
@@ -36,12 +43,20 @@ public class VoicemailConfig
     public const string ConfigKey = "Voicemail";
 
     public string DataDir { get; set; } = "./data";
-
-    // First existing path wins: the data dir volume takes precedence, the repo copy is the fallback.
-    // Any uncompressed PCM WAV; converted to 8 kHz raw PCM at startup.
-    public string GreetingPath { get; set; } = "./data/greeting.wav";
     
-    public string GreetingFallbackPath { get; set; } = "greeting.wav";
+    public string GreetingPath { get; set; } = "./data/greeting.wav";
+
+    [EnumDataType(typeof(DefaultGreetingVoiceType), ErrorMessage = "invalid_value")]
+    public DefaultGreetingVoiceType DefaultGreetingVoiceType { get; set; } = DefaultGreetingVoiceType.Androgynous;
+
+    public string GreetingFallbackPath => this.DefaultGreetingVoiceType switch
+    {
+        DefaultGreetingVoiceType.Androgynous => "./voicemail-greeting-andro.wav",
+        DefaultGreetingVoiceType.Feminine => "./voicemail-greeting-fem.wav",
+        DefaultGreetingVoiceType.Masculine => "./voicemail-greeting-masc.wav",
+    };
+
+    public int AnswerAfterSeconds { get; set; } = 8;
 
     [Range(1, 3600, ErrorMessage = "range")]
     public int MaxRecordingSeconds { get; set; } = 120;
@@ -49,7 +64,7 @@ public class VoicemailConfig
     [Range(0, 60, ErrorMessage = "range")]
     public int MinRecordingSeconds { get; set; } = 2;
 
-    public bool LogMissedCalls { get; set; } = true;
+    public bool SaveVoicemailsWithoutRecording { get; set; } = true;
 }
 
 
@@ -71,7 +86,5 @@ public class NtfyConfig
     public string TopicName { get; set; } = "portable_voicemail";
     
     public string? Token { get; set; }
-    
-    public string Language { get; set; } = "en";
 }
 

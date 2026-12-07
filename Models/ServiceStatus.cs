@@ -48,7 +48,7 @@ public record ServiceStatus(SipConfig sip, VoicemailConfig voicemail, INtfyServi
     // recording limits (VoicemailConfig)
     public int MaxRecordingSeconds => voicemail.MaxRecordingSeconds;
     public int MinRecordingSeconds => voicemail.MinRecordingSeconds;
-    public bool LogMissedCalls => voicemail.LogMissedCalls;
+    public bool SaveVoicemailsWithoutRecording => voicemail.SaveVoicemailsWithoutRecording;
 
     // ntfy notifications (NtfyConfig)
     public bool NtfyEnabled => ntfyService.IsEnabled;

@@ -17,7 +17,7 @@ public interface IStorageService
     
     public Result DeleteVoicemailAudioFile(Guid id);
     
-    public Result DeleteVoicemailDraft(Guid id);
+    public Result DeleteVoicemailDirectory(Guid id);
 }
 
 public class StorageService(IOptions<VoicemailConfig> config, ILogger<StorageService> logger, IMemoryCache cache) : IStorageService
@@ -234,7 +234,7 @@ public class StorageService(IOptions<VoicemailConfig> config, ILogger<StorageSer
 
         if (!File.Exists(audioPath))
         {
-            return Result.Ok(); // nothing to delete — the promise "file is gone" holds
+            return Result.Failure("not_found");
         }
 
         try
@@ -248,7 +248,7 @@ public class StorageService(IOptions<VoicemailConfig> config, ILogger<StorageSer
         }
     }
 
-    public Result DeleteVoicemailDraft(Guid id)
+    public Result DeleteVoicemailDirectory(Guid id)
     {
         var dir = this.VoicemailDirectory(id);
 

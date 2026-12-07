@@ -6,17 +6,30 @@ namespace PortableVoicemail.Setup;
 
 public static class LocalizationSetup
 {
-    public static IServiceCollection AddAppLocalization(this IServiceCollection services)
+    private static readonly CultureInfo[] SupportedCultures =
+    {
+        new("de"),
+        new("en")
+    };
+    
+    public static IServiceCollection AddAppLocalization(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddLocalization();
         services.AddSingleton<Translations>();
+        
+        var language = configuration["DefaultLanguage"] ?? "en";
+        var defaultCulture = SupportedCultures.FirstOrDefault(c => c.Name == language) ?? SupportedCultures[1];
 
+        // Global default für alle Threads ohne eigene Culture (z.B. Hintergrund-Services)
+        CultureInfo.DefaultThreadCurrentCulture = defaultCulture;
+        CultureInfo.DefaultThreadCurrentUICulture = defaultCulture;
+
+        
         services.Configure<RequestLocalizationOptions>(options =>
         {
-            var supportedCultures = new[] { new CultureInfo("de"), new CultureInfo("en") };
             options.DefaultRequestCulture = new RequestCulture("en");
-            options.SupportedCultures = supportedCultures;
-            options.SupportedUICultures = supportedCultures;
+            options.SupportedCultures = SupportedCultures;
+            options.SupportedUICultures = SupportedCultures;
         });
 
         return services;

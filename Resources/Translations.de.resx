@@ -39,4 +39,16 @@
     <data name="Common.Status.Offline" xml:space="preserve">
         <value>Nicht verbunden</value>
     </data>
+    <data name="Timing.HoursAgo" xml:space="preserve">
+        <value>vor {0} Std.</value>
+    </data>
+    <data name="Timing.Yesterday" xml:space="preserve">
+        <value>Gestern</value>
+    </data>
+    <data name="Timing.Today" xml:space="preserve">
+        <value>Heute</value>
+    </data>
+    <data name="Timing.MinutesAgo" xml:space="preserve">
+        <value>vor {0} min.</value>
+    </data>
 </root>

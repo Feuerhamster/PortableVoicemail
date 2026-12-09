@@ -1,0 +1,54 @@
+@using System.Globalization
+@using Microsoft.Extensions.Localization
+@using PortableVoicemail.Resources
+@inject IStringLocalizer<Translations> Translations
+
+@model IReadOnlyList<VoicemailMetadata>
+
+@{
+    ViewData["Title"] = Translations["Page.Messages.Title"];
+    var today = DateTime.Today;
+    var de = new CultureInfo("de-DE");
+}
+
+@foreach (var mails in Model.GroupBy(m => m.Timestamp.ToLocalTime().Date).OrderByDescending(d => d.Key))
+{
+    var label = mails.Key == today ? Translations["Timing.Today"] : mails.Key == today.AddDays(-1) ? Translations["Timing.Yesterday"] : null;
+    <section class="voicemail-group">
+        <h2>
+            @if (label != null)
+            {
+                <span>@label</span>
+            }
+            <time>@mails.Key.ToString("dddd, dd.MM.yyyy", de)</time>
+        </h2>
+        
+        <ul>
+            @foreach (var mail in mails)
+            {
+                <li class="voicemail">
+                    <a href="/@(mail.Id.ToString())" class="@(mail.IsVoicemail ? "audio-voicemail" : "missed-call")">
+                        <span class="type-icon" aria-hidden="true"><svg class="icon" focusable="false"><use href="@(mail.IsVoicemail ? "#i-voicemail" : "#i-phone-incoming")"/></svg></span>
+                        
+                        <b class="caller">
+                            @if (!string.IsNullOrEmpty(mail.CallerIdentity.Name))
+                            {
+                                <span>@mail.CallerIdentity.Name</span>
+                            }
+                            <span class="number">
+                                <svg aria-hidden="true" focusable="false" class="icon"><use href="#i-phone"/></svg>
+                                @mail.CallerIdentity.Number
+                            </span>
+                        </b>
+                        <p class="time">
+                            <b>@mail.Timestamp.ToRelativeTime(Translations)</b>
+                            <time datetime="@mail.Timestamp.ToLocalTime().ToString("yyyy-MM-ddTHH:mm:ss")">@mail.Timestamp.ToLocalTime().ToString("HH:mm:ss")</time>
+                        </p>
+                    </a>
+                </li>
+            }
+        </ul>
+    </section>
+}
+
+

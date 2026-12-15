@@ -10,6 +10,8 @@
     --color-bg-hover: oklch(0.31 0.0225 270);
     --color-bg-active: oklch(0.34 0.0165 270);
     
+    --color-border: var(--color-bg-active);
+    
     --c0: #75B54B;
     --cA: #DFEED5;
     --cB: #031202;
@@ -70,6 +72,11 @@ header h2 {
     color: var(--c7);
 }
 
+header h2 a {
+    text-decoration: none;
+    color: inherit;
+}
+
 header nav {
     display: flex;
     align-items: center;
@@ -102,13 +109,13 @@ main {
     gap: 40px;
 }
 
-section.voicemail-group {
+section {
     display: flex;
     flex-direction: column;
     gap: 10px;
 }
 
-section.voicemail-group h2 {
+section h2 {
     margin: 0;
     font-size: 1rem;
     display: flex;
@@ -118,6 +125,10 @@ section.voicemail-group h2 {
 }
 
 section.voicemail-group h2 time {
+    opacity: 0.7;
+}
+
+h2.secondary {
     opacity: 0.7;
 }
 
@@ -137,7 +148,7 @@ ul {
     padding: 0;
     border-radius: 10px;
     background-color: var(--color-bg-light);
-    border: 1px solid var(--color-bg-hover);
+    border: 1px solid var(--color-border);
     overflow: hidden;
 }
 
@@ -152,7 +163,11 @@ ul li.voicemail a {
 
     border-bottom: 1px solid var(--color-bg-hover);
     transition: background-color 0.12s ease;
-    padding: 15px 20px;
+    padding: 15px 15px;
+}
+
+ul li.voicemail a.new {
+    background-color: var(--color-bg-bright);
 }
 
 ul li.voicemail:last-child a {
@@ -161,7 +176,7 @@ ul li.voicemail:last-child a {
 
 ul li.voicemail a:hover {
     text-decoration: none;
-    background-color: var(--color-bg-bright);
+    background-color: var(--color-bg-hover)!important   ;
 }
 
 ul li.voicemail .type-icon {
@@ -171,18 +186,31 @@ ul li.voicemail .type-icon {
     height: 55px;
     align-self: center;
     justify-self: center;
+    
+    align-items: center;
+    justify-content: center;
+    
+    position: relative;
 
     background-color: color-mix(in srgb, var(--color-bg-active), transparent 20%);
-    border-radius: 10px;
-    padding: 15px;
+    border-radius: 8px;
+    padding: 5px;
+}
+
+ul li.voicemail a.new .type-icon:after {
+    content: "";
+    position: absolute;
+    height: 14px;
+    width: 14px;
+    background-color: var(--c7);
+    border-radius: 32px;
+    top: -3px;
+    right: -3px;
 }
 
 ul li.voicemail .type-icon svg {
-    grid-row: 1 / 3;
-    display: flex;
-    align-self: center;
-    width: 1.4rem;
-    height: 1.4rem;
+    width: 1.5rem;
+    height: 1.5rem;
 }
 
 ul li.voicemail .audio-voicemail .type-icon {
@@ -195,6 +223,8 @@ ul li.voicemail .missed-call .type-icon svg {
 
 ul li.voicemail .audio-voicemail .type-icon svg {
     color: var(--c7);
+    width: 1.7rem;
+    height: 1.7rem;
 }
 
 
@@ -235,4 +265,114 @@ ul li.voicemail .caller .icon {
 
 ul li.voicemail time {
     opacity: 0.7;
+}
+
+/* Status Page */
+
+dl {
+    background-color: var(--color-bg-light);
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+
+    border: 1px solid var(--color-border);
+    overflow: hidden;
+}
+
+dl div {
+    display: flex;
+    padding: 15px;
+    border-bottom: 1px solid var(--color-border);
+    font-weight: bold;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+dl div dt {
+    flex: 1;
+}
+
+ul li.voicemail a.new {
+    background-color: var(--color-bg-bright);
+}
+
+dl div:last-child {
+    border-bottom: none;
+}
+
+dd {
+    color: color-mix(in srgb, var(--c10), white 30%);
+}
+
+dd.True {
+    color: var(--c1);
+}
+
+dd.False {
+    color: var(--c4);
+}
+
+img.ntfy-qr {
+    width: 12rem;
+    height: 12rem;
+    border-radius: 10px;
+}
+
+button {
+    border: none;
+    padding: 15px 20px;
+    background-color: color-mix(in srgb, var(--c2), transparent 80%);
+    transition: background-color 0.12s ease;
+    color: var(--c2);
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: bold;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: color-mix(in srgb, var(--c2), transparent 75%);
+}
+
+button.delete {
+    background-color: color-mix(in srgb, var(--c4), transparent 80%);
+    color: var(--c4);
+}
+
+button.delete:hover {
+    background-color: color-mix(in srgb, var(--c4), transparent 75%);
+}
+
+
+a.back-link {
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: bold;
+    color: var(--c6);
+    transition: color 0.12s ease;
+}
+
+a.back-link:hover {
+    color: color-mix(in srgb, var(--c6), white 30%);
+}
+
+a.back-link svg {
+    color: inherit; 
+    height: 1.6rem;
+    width: 1.6rem;
+}
+
+form {
+    display: flex;
+    justify-content: stretch;
+}
+
+section.action-list {
+    display: flex;
+    align-items: stretch;
+    flex-wrap: wrap;
 }

@@ -1,0 +1,22 @@
+@using System.Globalization
+@using Microsoft.Extensions.Localization
+@using PortableVoicemail.Resources
+@inject IStringLocalizer<Translations> Translations
+
+@model VoicemailMetadata
+
+<a href="/" class="back-link">
+    <svg class="icon" focusable="false">
+        <use href="#i-back" />
+    </svg> @Translations["Common.Back"]
+</a>
+
+<section class="action-list">
+    <form asp-controller="Messages" asp-action="Unread" asp-route-id="@Model.Id" method="post">
+        <button type="submit">Als ungelesen markieren</button>
+    </form>
+
+    <form asp-controller="Messages" asp-action="Delete" asp-route-id="@Model.Id" method="post">
+        <button type="submit" class="delete">Löschen</button>
+    </form>
+</section>

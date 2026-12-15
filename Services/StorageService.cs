@@ -13,7 +13,7 @@ public interface IStorageService
     public Task<Result> SaveVoicemail(StoredVoicemailMetadata meta);
     public Task<Result<IReadOnlyList<VoicemailMetadata>>> ListVoicemails();
     public Task<Result<VoicemailMetadata>> GetVoicemail(Guid id);
-    public Result DeleteAllMessagesAsync();
+    public Result DeleteAllMessages();
     
     public Result DeleteVoicemailAudioFile(Guid id);
     
@@ -205,7 +205,7 @@ public class StorageService(IOptions<VoicemailConfig> config, ILogger<StorageSer
         }
     }
     
-    public Result DeleteAllMessagesAsync()
+    public Result DeleteAllMessages()
     {
         try
         {

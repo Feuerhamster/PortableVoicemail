@@ -27,7 +27,7 @@
             @foreach (var mail in mails)
             {
                 <li class="voicemail">
-                    <a href="/@(mail.Id.ToString())" class="@(mail.IsVoicemail ? "audio-voicemail" : "missed-call")">
+                    <a href="/@(mail.Id.ToString())" class="@(mail.IsVoicemail ? "audio-voicemail" : "missed-call") @(!mail.IsSeen ? "new" : "")">
                         <span class="type-icon" aria-hidden="true"><svg class="icon" focusable="false"><use href="@(mail.IsVoicemail ? "#i-voicemail" : "#i-phone-incoming")"/></svg></span>
                         
                         <b class="caller">

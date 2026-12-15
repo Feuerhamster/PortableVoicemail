@@ -1,28 +1,51 @@
 using System.Security.Cryptography;
 using System.Text;
+using Microsoft.Extensions.Options;
+using PortableVoicemail.Models;
 
 namespace PortableVoicemail.Services;
 
 public interface IKeyService {
 	public string GenerateRandomSecureUniqueString(int length);
 	public byte[] GenerateDerivedSecret(string name, int length);
+
+	public byte[] NtfySecret { get; }
 }
 
 public class KeyService : IKeyService {
 	private readonly byte[] _mainSecret;
 	private readonly ILogger<KeyService> _logger;
-	
-	public KeyService(IConfiguration config, ILogger<KeyService> logger) {
+
+	public byte[] NtfySecret { get; private set; }
+
+	public KeyService(IConfiguration config, IOptions<VoicemailConfig> options, ILogger<KeyService> logger) {
 		this._logger = logger;
 		
 		var secret = config.GetValue<string>("MainSecret");
+		
+		if (!string.IsNullOrEmpty(secret)) {
+			this._mainSecret = Encoding.UTF8.GetBytes(secret);
+			this.NtfySecret = this.GenerateDerivedSecret("ntfy-topic", 32);
 
-		if (string.IsNullOrEmpty(secret)) {
-			secret = this.GenerateRandomSecureUniqueString(32);
-			logger.LogCritical("No main secret provided in config, using a randomly generated one now.");
+			return;
 		}
 		
-		this._mainSecret = Encoding.UTF8.GetBytes(secret);
+		var secretPath = Path.Join(options.Value.DataDir, "MainSecret.key");
+
+		if (File.Exists(secretPath))
+		{
+			this._mainSecret = File.ReadAllBytes(secretPath);
+			this.NtfySecret = this.GenerateDerivedSecret("ntfy-topic", 32);
+
+			return;
+		}
+		
+		secret = this.GenerateRandomSecureUniqueString(32);
+		logger.LogWarning("No main secret provided in config or file, using a randomly generated one now and save it to data directory");
+		
+		this.NtfySecret = this.GenerateDerivedSecret("ntfy-topic", 32);
+		
+		File.WriteAllBytes(secretPath, Encoding.UTF8.GetBytes(secret));
 	}
 
 	/// <summary>

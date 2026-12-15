@@ -1,0 +1,181 @@
+@using System.Globalization
+@using Microsoft.Extensions.Localization
+@using PortableVoicemail.Resources
+@inject IStringLocalizer<Translations> Translations
+
+@model ServiceStatus
+@{
+    ViewData["Title"] = Translations["Page.Status.Title"];
+    var de = new CultureInfo("de-DE");
+}
+
+<section>
+    <h2 class="secondary">@Translations["Page.Status.Titles.Sip"]</h2>
+    <dl>
+        <div>
+            <dt>@Translations["Page.Status.Connection"]</dt>
+            <dd class="@Model.IsRegistered.ToString()">
+                @(Model.IsRegistered ? Translations["Common.Status.Online"] : Translations[ "Common.Status.Offline"])
+            </dd>
+        </div>
+        
+        <div>
+            <dt>@Translations["Page.Status.Address"]</dt>
+            <dd>
+                @(Model.RegisteredAddress ?? "")
+            </dd>
+        </div>
+        
+        <div>
+            <dt>@Translations["Page.Status.LastRegistrationSuccess"]</dt>
+            <dd>
+                @(Model.LastRegistrationSuccess.HasValue ? Model.LastRegistrationSuccess.Value.ToLocalTime().ToString(de) : "")
+            </dd>
+        </div>
+        
+        <div>
+            <dt>@Translations["Page.Status.NextRegistrationExpected"]</dt>
+            <dd>
+                @(Model.NextRegistrationExpected.HasValue ? Model.NextRegistrationExpected.Value.ToLocalTime().ToString(de) : "")
+            </dd>
+        </div>
+    </dl>
+</section>
+
+<section>
+    <h2 class="secondary">@Translations["Page.Status.Titles.SipConfig"]</h2>
+    <dl>
+        <div>
+            <dt>@Translations["Page.Status.RegistrarHost"]</dt>
+            <dd>
+                @(Model.RegistrarHost)
+            </dd>
+        </div>
+        <div>
+            <dt>@Translations["Page.Status.SipUsername"]</dt>
+            <dd>
+                @(Model.SipUsername)
+            </dd>
+        </div>
+        <div>
+            <dt>@Translations["Page.Status.SipListenPort"]</dt>
+            <dd>
+                @(Model.SipListenPort)
+            </dd>
+        </div>
+        <div>
+            <dt>@Translations["Page.Status.PublicIp"]</dt>
+            <dd>
+                @(Model.PublicIp ?? "")
+            </dd>
+        </div>
+    </dl>
+</section>
+
+<section>
+    <h2 class="secondary">@Translations["Sip.Status.Titles.VoicemailConfig"]</h2>
+    <dl>
+        <div>
+            <dt>@Translations["Page.Status.DataDir"]</dt>
+            <dd>
+                @(Model.DataDir)
+            </dd>
+        </div>
+        <div>
+            <dt>@Translations["Page.Status.GreetingSource"]</dt>
+            <dd>
+                @(Model.GreetingSource)
+            </dd>
+        </div>
+        <div>
+            <dt>@Translations["Page.Status.GreetingSource"]</dt>
+            <dd>
+                <audio controls src="/status/greeting"></audio>
+            </dd>
+        </div>
+        <div>
+            <dt>@Translations["Page.Status.MaxRecordingSeconds"]</dt>
+            <dd>
+                @(Model.MaxRecordingSeconds)s
+            </dd>
+        </div>
+        <div>
+            <dt>@Translations["Page.Status.MinRecordingSeconds"]</dt>
+            <dd>
+                @(Model.MinRecordingSeconds)s
+            </dd>
+        </div>
+        <div>
+            <dt>@Translations["Page.Status.SaveVoicemailsWithoutRecording"]</dt>
+            <dd class="@(Model.SaveVoicemailsWithoutRecording.ToString())">
+                @(Model.SaveVoicemailsWithoutRecording ? Translations["Common.Status.True"] : Translations[ "Common.Status.False"])
+            </dd>
+        </div>
+        <div>
+            <dt>@Translations["Page.Status.AnswerAfterSeconds"]</dt>
+            <dd>
+                @(Model.AnswerAfterSeconds)s
+            </dd>
+        </div>
+    </dl>
+</section>
+
+<section>
+    <h2 class="secondary">@Translations["Page.Status.Titles.Call"]</h2>
+    <dl>
+        <div>
+            <dt>@Translations["Page.Status.CallActive"]</dt>
+            <dd class="@(Model.CallActive.ToString())">
+                @(Model.CallActive ? Translations["Common.Status.True"] : Translations[ "Common.Status.False"])
+            </dd>
+        </div>
+        @if (Model.CallActive)
+        {
+            <div>
+                <dt>@Translations["Page.Status.ActiveCaller"]</dt>
+                <dd>
+                    @(Model.ActiveCaller != null ? Model.ActiveCaller.Handle : "")
+                </dd>
+            </div>
+            <div>
+                <dt>@Translations["Page.Status.CallStartedAt"]</dt>
+                <dd>
+                    @(Model.CallStartedAt != null ? Model.CallStartedAt : "")
+                </dd>
+            </div>
+        }
+    </dl>
+</section>
+
+<section>
+    <h2 class="secondary">@Translations["Page.Status.Titles.Ntfy"]</h2>
+    <dl>
+        <div>
+            <dt>@Translations["Page.Status.NtfyEnabled"]</dt>
+            <dd class="@(Model.NtfyEnabled.ToString())">
+                @(Model.NtfyEnabled ? Translations["Common.Status.True"] : Translations[ "Common.Status.False"])
+            </dd>
+        </div>
+        @if (Model.NtfyEnabled)
+        {
+            <div>
+                <dt>@Translations["Page.Status.NtfyTopic"]</dt>
+                <dd>
+                    @Model.NtfyTopic
+                </dd>
+            </div>
+            <div>
+                <dt>@Translations["Page.Status.NtfyQR"]</dt>
+                <dd>
+                    <img src="/status/ntfyqr" class="ntfy-qr" alt="ntfy qr" />
+                </dd>
+            </div>
+        }
+    </dl>
+</section>
+
+<form asp-controller="Messages" asp-action="DeleteAll" method="post" onsubmit="return confirm('@Translations["Page.Status.Actions.DeleteAll"]?');">
+    <button type="submit" class="delete">
+        @Translations["Page.Status.Actions.DeleteAll"]
+    </button>
+</form>

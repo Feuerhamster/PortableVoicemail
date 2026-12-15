@@ -22,6 +22,8 @@ public interface INtfyService
     
     public string FullTopic { get; }
     
+    public Uri TopicUrl { get; }
+    
     public bool IsEnabled { get; }
 }
 
@@ -37,11 +39,11 @@ public class NtfyService : INtfyService
 
     public bool IsEnabled => _config.Enabled;
     
-    private readonly Uri TopicUrl;
+    public Uri TopicUrl { get; private set; }
 
     private readonly IStringLocalizer<Translations> _localizer;
 
-    public NtfyService(HttpClient httpClient, IOptions<NtfyConfig> options, IKeyService keyService, IStringLocalizer<Translations> localizer, ILogger<NtfyService> logger)
+    public NtfyService(HttpClient httpClient, IOptions<NtfyConfig> options, IKeyService keyService, IStringLocalizer<Translations> localizer)
     {
         this._config = options.Value;
         this._keyService = keyService;
@@ -56,8 +58,6 @@ public class NtfyService : INtfyService
 
         this.TopicUrl = new Uri(this._httpClient.BaseAddress, this.FullTopic);
         
-        logger.LogInformation($"NtfyService initialized with topic: {this.TopicUrl}");
-
         if (!string.IsNullOrWhiteSpace(this._config.Token))
         {
             this._httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", this._config.Token);
@@ -68,9 +68,7 @@ public class NtfyService : INtfyService
     
     public string GenerateSecureTopic(string topicName)
     {
-        var key = this._keyService.GenerateDerivedSecret("ntfy-topic", 32);
-        
-        var hash = HMACSHA256.HashData(key, Encoding.UTF8.GetBytes($"ntfy-topic:{topicName}"));
+        var hash = HMACSHA256.HashData(this._keyService.NtfySecret, Encoding.UTF8.GetBytes($"ntfy-topic:{topicName}"));
         
         var suffix = Convert.ToHexString(hash.AsSpan(0, TopicSuffixBytes));
 
@@ -88,7 +86,7 @@ public class NtfyService : INtfyService
             Path = this.TopicUrl.AbsolutePath
         };
         
-        using var data = generator.CreateQrCode(ntfyHandlerUri.ToString(), QRCodeGenerator.ECCLevel.M);
+        var data = generator.CreateQrCode(ntfyHandlerUri.ToString(), QRCodeGenerator.ECCLevel.M);
         return new PngByteQRCode(data);
     }
 

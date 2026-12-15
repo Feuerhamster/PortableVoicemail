@@ -18,6 +18,12 @@ builder.Services.AddCallManagement();
 
 var app = builder.Build();
 
+var ntfyService = app.Services.GetRequiredService<INtfyService>();
+var logger = app.Services.GetRequiredService<ILogger<NtfyService>>();
+        
+logger.LogInformation($"NtfyService initialized with topic: {ntfyService.TopicUrl}");
+
+
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {

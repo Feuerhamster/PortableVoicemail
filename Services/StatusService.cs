@@ -58,7 +58,9 @@ public class StatusService(
             return cachedStatus;
         }
         
-        var status = new ServiceStatus(sipConfig.Value, voicemailConfig.Value, ntfyService);
+        var greetingPath = File.Exists(voicemailConfig.Value.GreetingPath) ? voicemailConfig.Value.GreetingPath : voicemailConfig.Value.GreetingFallbackPath;
+        
+        var status = new ServiceStatus(sipConfig.Value, voicemailConfig.Value, ntfyService, greetingPath);
 
         cache.Set(CacheKey, status);
         return status;

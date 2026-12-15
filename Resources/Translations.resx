@@ -51,4 +51,94 @@
     <data name="Timing.MinutesAgo" xml:space="preserve">
         <value>{} min. ago</value>
     </data>
+    <data name="Page.Status.Connection" xml:space="preserve">
+        <value>Connection status</value>
+    </data>
+    <data name="Page.Status.Address" xml:space="preserve">
+        <value>Address</value>
+    </data>
+    <data name="Page.Status.LastRegistrationSuccess" xml:space="preserve">
+        <value>Last registration</value>
+    </data>
+    <data name="Page.Status.NextRegistrationExpected" xml:space="preserve">
+        <value>Next registration</value>
+    </data>
+    <data name="Page.Status.Titles.Sip" xml:space="preserve">
+        <value>SIP Status</value>
+    </data>
+    <data name="Page.Status.Titles.Call" xml:space="preserve">
+        <value>Current call</value>
+    </data>
+    <data name="Page.Status.CallActive" xml:space="preserve">
+        <value>Active call</value>
+    </data>
+    <data name="Common.Status.True" xml:space="preserve">
+        <value>Yes</value>
+    </data>
+    <data name="Common.Status.False" xml:space="preserve">
+        <value>No</value>
+    </data>
+    <data name="Page.Status.ActiveCaller" xml:space="preserve">
+        <value>Caller</value>
+    </data>
+    <data name="Page.Status.CallStartedAt" xml:space="preserve">
+        <value>Call started at</value>
+    </data>
+    <data name="Page.Status.Title" xml:space="preserve">
+        <value>Service status</value>
+    </data>
+    <data name="Page.Status.Titles.Ntfy" xml:space="preserve">
+        <value>Ntfy Push Notifications</value>
+    </data>
+    <data name="Page.Status.NtfyEnabled" xml:space="preserve">
+        <value>Activated</value>
+    </data>
+    <data name="Page.Status.NtfyTopic" xml:space="preserve">
+        <value>Topic</value>
+    </data>
+    <data name="Page.Status.NtfyQR" xml:space="preserve">
+        <value>Topic QR code</value>
+    </data>
+    <data name="Page.Status.MaxRecordingSeconds" xml:space="preserve">
+        <value>Max. recording time</value>
+    </data>
+    <data name="Page.Status.MinRecordingSeconds" xml:space="preserve">
+        <value>Min. recording time</value>
+    </data>
+    <data name="Page.Status.SaveVoicemailsWithoutRecording" xml:space="preserve">
+        <value>Save calls without audio</value>
+    </data>
+    <data name="Page.Status.GreetingSource" xml:space="preserve">
+        <value>Greeting audio file</value>
+    </data>
+    <data name="Page.Status.DataDir" xml:space="preserve">
+        <value>Data directory</value>
+    </data>
+    <data name="Page.Status.PublicIp" xml:space="preserve">
+        <value>Public ip</value>
+    </data>
+    <data name="Page.Status.SipListenPort" xml:space="preserve">
+        <value>SIP port</value>
+    </data>
+    <data name="Page.Status.SipUsername" xml:space="preserve">
+        <value>SIP username</value>
+    </data>
+    <data name="Page.Status.RegistrarHost" xml:space="preserve">
+        <value>Registrar host</value>
+    </data>
+    <data name="Page.Status.Titles.SipConfig" xml:space="preserve">
+        <value>SIP Config</value>
+    </data>
+    <data name="Sip.Status.Titles.VoicemailConfig" xml:space="preserve">
+        <value>Voicemail config</value>
+    </data>
+    <data name="Page.Status.AnswerAfterSeconds" xml:space="preserve">
+        <value>Answer call after</value>
+    </data>
+    <data name="Page.Status.Actions.DeleteAll" xml:space="preserve">
+        <value>Delete all voicemails</value>
+    </data>
+    <data name="Common.Back" xml:space="preserve">
+        <value>Back</value>
+    </data>
 </root>

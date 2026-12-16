@@ -12,6 +12,11 @@ public static class CallManagementSetup
             .BindConfiguration(VoicemailConfig.ConfigKey)
             .ValidateDataAnnotations()
             .ValidateOnStart();
+        
+        services.AddOptions<VoicemailRateLimitConfig>()
+            .BindConfiguration(VoicemailRateLimitConfig.ConfigKey)
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
 
         services.AddOptions<SipConfig>()
             .BindConfiguration(SipConfig.ConfigKey)

@@ -70,7 +70,7 @@ public class VoicemailConfig
 
 /// <summary>
 /// Push notification settings (https://ntfy.sh). An empty <see cref="TopicName"/> disables
-/// notifications entirely — the rest of the app works without a configured ntfy server.
+/// notifications entirely, the rest of the app works without a configured ntfy server.
 /// </summary>
 public class NtfyConfig
 {
@@ -88,3 +88,13 @@ public class NtfyConfig
     public string? Token { get; set; }
 }
 
+public class VoicemailRateLimitConfig
+{
+    public const string ConfigKey = "VoicemailRateLimiter";
+    
+    public bool Enabled { get; set; } = true;
+    
+    public TimeSpan Window { get; set; } = TimeSpan.FromMinutes(5);
+    
+    public int PermitLimit { get; set; } = 3;
+}

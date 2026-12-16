@@ -21,6 +21,7 @@ public interface IVoicemailCallService
 public class VoicemailCallService(
     IOptions<SipConfig> sipConfig,
     IOptions<VoicemailConfig> voicemailConfig,
+    IOptions<VoicemailRateLimitConfig> voicemailRateLimitConfig,
     IStorageService storage,
     IStatusService statusService,
     INtfyService ntfy,
@@ -29,12 +30,21 @@ public class VoicemailCallService(
 {
     private readonly SipConfig _sipConfig = sipConfig.Value;
     private readonly VoicemailConfig _voicemailConfig = voicemailConfig.Value;
+
+    private readonly CustomRateLimiter? _rateLimiter = CreateCustomRateLimiter(voicemailRateLimitConfig.Value);
     
     private readonly object _lock = new();
     private VoicemailCall? _activeCall;
     
     private readonly byte[] _greetingPcm = LoadGreeting(voicemailConfig.Value, logger);
 
+    private static CustomRateLimiter? CreateCustomRateLimiter(VoicemailRateLimitConfig config)
+    {
+        if (!config.Enabled) return null;
+        
+        return new CustomRateLimiter(config.Window, config.PermitLimit);
+    }
+    
     private static byte[] LoadGreeting(VoicemailConfig config, ILogger logger)
     {
         var greetingPath = File.Exists(config.GreetingPath) ? config.GreetingPath : config.GreetingFallbackPath;
@@ -64,6 +74,15 @@ public class VoicemailCallService(
         }
         
         logger.LogInformation("Accepted call from {Handle}", caller.Handle);
+        
+        var isRateLimited = this.HandleRateLimit(caller);
+
+        if (isRateLimited)
+        {
+            uas.Reject(SIPResponseStatusCodesEnum.BusyHere, "rate limit exceeded");
+            logger.LogInformation("Call from {Handle}: cancelled due to rate limit", caller.Handle);
+            return;
+        }
 
         var draftResult = storage.CreateVoicemailDraft();
         if (draftResult.IsFailed)
@@ -226,5 +245,12 @@ public class VoicemailCallService(
         }
 
         statusService.SetCall(false, null);
+    }
+
+    private bool HandleRateLimit(CallerIdentity caller)
+    {
+        if (_rateLimiter == null) return false;
+
+        return !_rateLimiter.TryAcquire(caller.IdentityHash);
     }
 }

@@ -141,4 +141,7 @@
     <data name="Common.Back" xml:space="preserve">
         <value>Back</value>
     </data>
+    <data name="Timing.DaysAgo" xml:space="preserve">
+        <value>{0} days ago</value>
+    </data>
 </root>

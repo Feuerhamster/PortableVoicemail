@@ -22,7 +22,7 @@ public interface IStorageService
 
 public class StorageService(IOptions<VoicemailConfig> config, ILogger<StorageService> logger, IMemoryCache cache) : IStorageService
 {
-    private readonly string _dataDir = Path.GetFullPath(config.Value.DataDir);
+    private readonly string _dataDir = Path.GetFullPath(Path.Combine(config.Value.DataDir, "calls"));
     
     private string VoicemailDirectory(Guid id) => Path.Combine(_dataDir, id.ToString());
     
@@ -184,27 +184,6 @@ public class StorageService(IOptions<VoicemailConfig> config, ILogger<StorageSer
         }
     }
     
-    public Result DeleteMessageAsync(Guid id)
-    {
-        var dir = this.VoicemailDirectory(id);
-        if (!Directory.Exists(dir))
-        {
-            return Result.Failure($"not_found");
-        }
-
-        try
-        {
-            Directory.Delete(dir, recursive: true);
-            
-            cache.Remove(this.VoicemailCacheKey(id));
-            return Result.Ok();
-        }
-        catch (Exception e)
-        {
-            return Result.Failure(e);
-        }
-    }
-    
     public Result DeleteAllMessages()
     {
         try
@@ -254,7 +233,7 @@ public class StorageService(IOptions<VoicemailConfig> config, ILogger<StorageSer
 
         if (!Directory.Exists(dir))
         {
-            return Result.Ok(); // already gone — deleting twice is not an error for a draft
+            return Result.Ok();
         }
 
         try

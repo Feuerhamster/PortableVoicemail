@@ -9,6 +9,10 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews().AddViewLocalization();
 
 builder.Services.AddMemoryCache();
+
+builder.Services.AddDataProtection()
+    .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(builder.Environment.ContentRootPath, "data", "keys")));
+
 builder.Services.AddAppLocalization(builder.Configuration);
 builder.Services.AddNtfy();
 builder.Services.AddSingleton<IStorageService, StorageService>();

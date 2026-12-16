@@ -11,9 +11,9 @@ public sealed class CustomRateLimiter : IDisposable
     private readonly int _permitLimit;
     private readonly PartitionedRateLimiter<string> _limiter;
 
-    public CustomRateLimiter(TimeSpan window, int permitLimit)
+    public CustomRateLimiter(int window, int permitLimit)
     {
-        _window = window;
+        _window = TimeSpan.FromMinutes(window);
         _permitLimit = permitLimit;
         _limiter = PartitionedRateLimiter.Create<string, string>(id => RateLimitPartition.GetSlidingWindowLimiter(id, CreateOptions));
     }
@@ -58,14 +58,16 @@ public sealed class CustomRateLimiter : IDisposable
 
         return id.Trim();
     }
-
-    private const int MinSegments = 3;
-    private const int MaxSegments = 40;
-    private const int SegmentScale = 3;
-
+    
     private static int CalculateSegments(TimeSpan window)
     {
-        var segments = SegmentScale * Math.Sqrt(window.TotalMinutes);
-        return (int)Math.Round(Math.Clamp(segments, MinSegments, MaxSegments));
+        var minutes = window.TotalMinutes;
+
+        if (minutes <= 5)
+        {
+            return (int)(minutes * 2); // 30 seconds
+        }
+
+        return (int)minutes; // over 5 minutes, segment every minute
     }
 }

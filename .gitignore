@@ -9,3 +9,4 @@ riderModule.iml
 /wwwroot/lib/jquery-validation/dist/
 /wwwroot/lib/jquery-validation-unobtrusive/dist/
 /data
+compose.yaml

@@ -42,7 +42,7 @@ public class VoicemailCallService(
     {
         if (!config.Enabled) return null;
         
-        return new CustomRateLimiter(config.Window, config.PermitLimit);
+        return new CustomRateLimiter(config.TimeframeMinutes, config.CallsPerTimeframe);
     }
     
     private static byte[] LoadGreeting(VoicemailConfig config, ILogger logger)

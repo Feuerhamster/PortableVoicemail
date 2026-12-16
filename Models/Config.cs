@@ -88,13 +88,19 @@ public class NtfyConfig
     public string? Token { get; set; }
 }
 
+/// <summary>
+/// call rate limits to prevent people spaming the voicemail directly. has sensible defaults.
+/// limit minimum has to be two and not less since people could call again because they want to leave a message.
+/// </summary>
 public class VoicemailRateLimitConfig
 {
     public const string ConfigKey = "VoicemailRateLimiter";
     
     public bool Enabled { get; set; } = true;
     
-    public TimeSpan Window { get; set; } = TimeSpan.FromMinutes(5);
+    [Range(2, 10, ErrorMessage = "timeframe limit exceeded, limit exists to prevent ux fuckups")]
+    public int TimeframeMinutes { get; set; } = 3;
     
-    public int PermitLimit { get; set; } = 3;
+    [Range(2, 20, ErrorMessage = "range exceeded, limit exists to prevent ux fuckups")]
+    public int CallsPerTimeframe { get; set; } = 3;
 }

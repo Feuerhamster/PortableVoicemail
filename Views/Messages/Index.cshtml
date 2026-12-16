@@ -8,7 +8,6 @@
 @{
     ViewData["Title"] = Translations["Page.Messages.Title"];
     var today = DateTime.Today;
-    var de = new CultureInfo("de-DE");
 }
 
 @if (Model.Count < 1)
@@ -25,7 +24,7 @@
             {
                 <span class="data-primary">@label</span>
             }
-            <time>@mails.Key.ToString("dddd, dd.MM.yyyy", de)</time>
+            <time>@mails.Key.ToString("dddd, dd.MM.yyyy", CultureInfo.CurrentUICulture)</time>
         </h2>
         
         <ul class="card">

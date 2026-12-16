@@ -6,7 +6,6 @@
 @model ServiceStatus
 @{
     ViewData["Title"] = Translations["Page.Status.Title"];
-    var de = new CultureInfo("de-DE");
 }
 
 <a href="/" class="back-link">
@@ -35,14 +34,14 @@
         <div>
             <dt>@Translations["Page.Status.LastRegistrationSuccess"]</dt>
             <dd>
-                @(Model.LastRegistrationSuccess.HasValue ? Model.LastRegistrationSuccess.Value.ToLocalTime().ToString(de) : "")
+                @(Model.LastRegistrationSuccess.HasValue ? Model.LastRegistrationSuccess.Value.ToLocalTime().ToString(CultureInfo.CurrentUICulture) : "")
             </dd>
         </div>
         
         <div>
             <dt>@Translations["Page.Status.NextRegistrationExpected"]</dt>
             <dd>
-                @(Model.NextRegistrationExpected.HasValue ? Model.NextRegistrationExpected.Value.ToLocalTime().ToString(de) : "")
+                @(Model.NextRegistrationExpected.HasValue ? Model.NextRegistrationExpected.Value.ToLocalTime().ToString(CultureInfo.CurrentUICulture) : "")
             </dd>
         </div>
     </dl>

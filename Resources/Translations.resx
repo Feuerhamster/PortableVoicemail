@@ -154,7 +154,7 @@
         <value>Limiter active</value>
     </data>
     <data name="Page.Status.RateLimitTimeframe" xml:space="preserve">
-        <value>Zeitfenster</value>
+        <value>Timeframe</value>
     </data>
     <data name="Page.Status.RateLimitCallLimit" xml:space="preserve">
         <value>Calls per Timeframe</value>

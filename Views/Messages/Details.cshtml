@@ -9,8 +9,6 @@
 
 @{
     ViewData["Title"] = $"{Model.CallerIdentity.Handle} - {Translations["Page.Details.Title"]}";
-    var today = DateTime.Today;
-    var de = new CultureInfo("de-DE");
 }
 
 <a href="/" class="back-link">
@@ -68,7 +66,7 @@
         <div>
             <dt>@Translations["Page.Details.Timestamp"]</dt>
             <dd>
-                @Model.Timestamp.ToString("dddd, dd.MM.yyyy, HH:mm:ss", de)
+                @Model.Timestamp.ToString("dddd, dd.MM.yyyy, HH:mm:ss", CultureInfo.CurrentUICulture)
             </dd>
         </div>
         <div>

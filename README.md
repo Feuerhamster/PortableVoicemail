@@ -32,7 +32,7 @@ The app will start on Port `8080`.
 ```yaml
 services:
   portable_voicemail:
-    image: ghcr.io/feuerhamster/portable-voicemail:main
+    image: ghcr.io/feuerhamster/portable-voicemail:latest
     environment:
       Sip__Registrar: Hostname
       Sip__Username: XXXX

@@ -49,7 +49,7 @@
         <value>Yesterday</value>
     </data>
     <data name="Timing.MinutesAgo" xml:space="preserve">
-        <value>{} min. ago</value>
+        <value>{0} min. ago</value>
     </data>
     <data name="Page.Status.Connection" xml:space="preserve">
         <value>Connection status</value>
@@ -143,6 +143,9 @@
     </data>
     <data name="Timing.DaysAgo" xml:space="preserve">
         <value>{0} days ago</value>
+    </data>
+    <data name="Timing.DayAgo" xml:space="preserve">
+        <value>1 day ago</value>
     </data>
     <data name="Page.Status.Titles.RateLimit" xml:space="preserve">
         <value>Call rate limiter (spam protection)</value>

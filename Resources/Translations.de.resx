@@ -144,6 +144,9 @@
     <data name="Timing.DaysAgo" xml:space="preserve">
         <value>vor {0} Tagen</value>
     </data>
+    <data name="Timing.DayAgo" xml:space="preserve">
+        <value>Gestern</value>
+    </data>
     <data name="Page.Status.Titles.RateLimit" xml:space="preserve">
         <value>Anruf-Rate-Limiter (Spam Schutz)</value>
     </data>

@@ -139,9 +139,60 @@
         <value>Alle Voicemails löschen</value>
     </data>
     <data name="Common.Back" xml:space="preserve">
-        <value>Zurück</value>
+        <value>Zurück zur Startseite</value>
     </data>
     <data name="Timing.DaysAgo" xml:space="preserve">
         <value>vor {0} Tagen</value>
+    </data>
+    <data name="Page.Status.Titles.RateLimit" xml:space="preserve">
+        <value>Anruf-Rate-Limiter (Spam Schutz)</value>
+    </data>
+    <data name="Page.Status.RateLimitCallLimit" xml:space="preserve">
+        <value>Anrufe pro Zeitfenster</value>
+    </data>
+    <data name="Page.Status.RateLimitEnabled" xml:space="preserve">
+        <value>Limiter aktiviert</value>
+    </data>
+    <data name="Page.Status.RateLimitTimeframe" xml:space="preserve">
+        <value>Zeitfenster</value>
+    </data>
+    <data name="Page.Details.Titles.Audio" xml:space="preserve">
+        <value>Sprachaufnahme</value>
+    </data>
+    <data name="Page.Details.VoicemailType.Voicemail" xml:space="preserve">
+        <value>Sprachnachricht</value>
+    </data>
+    <data name="Page.Details.VoicemailType.MissedCall" xml:space="preserve">
+        <value>Verpasster Anruf</value>
+    </data>
+    <data name="Page.Details.Titles.Call" xml:space="preserve">
+        <value>Anruf</value>
+    </data>
+    <data name="Page.Details.Titles.CallDetails" xml:space="preserve">
+        <value>Anrufdetails</value>
+    </data>
+    <data name="Page.Details.CallType" xml:space="preserve">
+        <value>Typ</value>
+    </data>
+    <data name="Page.Details.SipAddress" xml:space="preserve">
+        <value>SIP-Adresse</value>
+    </data>
+    <data name="Page.Details.Title" xml:space="preserve">
+        <value>Anrufdetails</value>
+    </data>
+    <data name="Page.Details.Timestamp" xml:space="preserve">
+        <value>Zeitstempel</value>
+    </data>
+    <data name="Page.Details.HasRecording" xml:space="preserve">
+        <value>Hat Sprachaufnahme</value>
+    </data>
+    <data name="Page.Details.CallerHandle" xml:space="preserve">
+        <value>Anrufende*r</value>
+    </data>
+    <data name="Page.Details.Actions.Unread" xml:space="preserve">
+        <value>Als ungelesen markieren</value>
+    </data>
+    <data name="Page.Details.Actions.Delete" xml:space="preserve">
+        <value>Löschen</value>
     </data>
 </root>

@@ -1,9 +1,17 @@
 @using System.Globalization
+@using System.Text
 @using Microsoft.Extensions.Localization
 @using PortableVoicemail.Resources
+
 @inject IStringLocalizer<Translations> Translations
 
 @model VoicemailMetadata
+
+@{
+    ViewData["Title"] = $"{Model.CallerIdentity.Handle} - {Translations["Page.Details.Title"]}";
+    var today = DateTime.Today;
+    var de = new CultureInfo("de-DE");
+}
 
 <a href="/" class="back-link">
     <svg class="icon" focusable="false">
@@ -11,12 +19,83 @@
     </svg> @Translations["Common.Back"]
 </a>
 
+<section>
+    <h2 class="secondary">@Translations["Page.Details.Titles.Call"]</h2>
+    
+    <div class="card standalone voicemail @(Model.IsVoicemail ? "audio-voicemail" : "missed-call")">
+        <span class="type-icon" aria-hidden="true"><svg class="icon" focusable="false"><use href="@(Model.IsVoicemail ? "#i-voicemail" : "#i-phone-incoming")"/></svg></span>
+                    
+        <b class="caller">
+            @if (!string.IsNullOrEmpty(Model.CallerIdentity.Name))
+            {
+                <span>@Model.CallerIdentity.Name</span>
+            }
+            <span class="number">
+                <svg aria-hidden="true" focusable="false" class="icon"><use href="#i-phone"/></svg>
+                @Model.CallerIdentity.Number
+            </span>
+        </b>
+        <p class="time">
+            <b>@Model.Timestamp.ToRelativeTime(Translations)</b>
+            <time datetime="@Model.Timestamp.ToLocalTime().ToString("yyyy-MM-ddTHH:mm:ss")">@Model.Timestamp.ToLocalTime().ToString("HH:mm:ss")</time>
+        </p>
+    </div>
+</section>
+
+@if (Model.AudioPath != null)
+{
+    <section>
+        <h2 class="secondary">
+            @Translations["Page.Details.Titles.Audio"]
+        </h2>
+    
+        <div class="card standalone">
+            <audio controls preload="metadata" src="/@Model.Id/audio"></audio>
+        </div>
+    </section>
+}
+
+
+<section>
+    <h2 class="secondary">@Translations["Page.Details.Titles.CallDetails"]</h2>
+    <dl class="card">
+        <div>
+            <dt>@Translations["Page.Details.CallType"]</dt>
+            <dd class="@(Model.IsVoicemail ? "audio-voicemail" : "missed-call")">
+                @(Model.IsVoicemail ? Translations["Page.Details.VoicemailType.Voicemail"] : Translations["Page.Details.VoicemailType.MissedCall"])
+            </dd>
+        </div>
+        <div>
+            <dt>@Translations["Page.Details.Timestamp"]</dt>
+            <dd>
+                @Model.Timestamp.ToString("dddd, dd.MM.yyyy, HH:mm:ss", de)
+            </dd>
+        </div>
+        <div>
+            <dt>@Translations["Page.Details.CallerHandle"]</dt>
+            <dd>
+                @Model.CallerIdentity.Handle
+            </dd>
+        </div>
+        <div>
+            <dt>@Translations["Page.Details.SipAddress"]</dt>
+            <dd>
+                @Model.CallerIdentity.Address
+            </dd>
+        </div>
+    </dl>
+</section>
+
 <section class="action-list">
     <form asp-controller="Messages" asp-action="Unread" asp-route-id="@Model.Id" method="post">
-        <button type="submit">Als ungelesen markieren</button>
+        <button type="submit">
+            @Translations["Page.Details.Actions.Unread"]
+        </button>
     </form>
 
     <form asp-controller="Messages" asp-action="Delete" asp-route-id="@Model.Id" method="post">
-        <button type="submit" class="delete">Löschen</button>
+        <button type="submit" class="delete">
+            @Translations["Page.Details.Actions.Delete"]
+        </button>
     </form>
 </section>

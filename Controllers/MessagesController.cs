@@ -8,7 +8,7 @@ using PortableVoicemail.Utils;
 namespace PortableVoicemail.Controllers;
 
 [Route("/")]
-public class MessagesController(IStorageService storage, IStatusService status, INtfyService ntfy, ILogger<MessagesController> logger, IOptions<VoicemailConfig> voicemailConfig, IMemoryCache cache) : Controller
+public class MessagesController(IStorageService storage, ILogger<MessagesController> logger, IWebHostEnvironment env) : Controller
 {
     [HttpGet("")]
     public async Task<ActionResult<IReadOnlyList<VoicemailMetadata>>> Index()
@@ -39,6 +39,25 @@ public class MessagesController(IStorageService storage, IStatusService status, 
         }
 
         return View(result.Value);
+    }
+    
+    [HttpGet("{id:guid}/audio")]
+    public async Task<IActionResult> GetAudioFile(Guid id)
+    {
+        var result = await storage.GetVoicemail(id);
+        if (result.IsFailed || result.Value?.AudioPath == null)
+        {
+            return NotFound(result);
+        }
+        
+        var path = Path.Combine(env.ContentRootPath, result.Value!.AudioPath);
+        
+        if (!System.IO.File.Exists(path))
+        {
+            return NotFound(result);
+        }
+        
+        return PhysicalFile(path, "audio/wav", enableRangeProcessing: true);
     }
     
     [HttpPost("{id:guid}/unread")]
@@ -72,53 +91,4 @@ public class MessagesController(IStorageService storage, IStatusService status, 
         
         return Redirect("/");
     }
-    
-    [HttpPost("status/delete-all")]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteAll()
-    {
-        var result = storage.DeleteAllMessages();
-        if (result.IsFailed)
-        {
-            return BadRequest(result);
-        }
-        
-        return Redirect("/");
-    }
-    
-    [HttpGet("status")]
-    public async Task<IActionResult> Status()
-    {
-        return View(status.GetStatus());
-    }
-
-    private const string QRCacheKey = "ntfy:qr";
-    
-    [HttpGet("status/ntfyqr")]
-    public IActionResult GetNtfyQr()
-    {
-        if (cache.TryGetValue<byte[]>(QRCacheKey, out var cachedGraphic))
-        {
-            return File(cachedGraphic, "image/png");
-        }
-        
-        var imageBytes = ntfy.GetQrCode();
-
-        var graphic = imageBytes.GetGraphic(10);
-
-        cache.Set(QRCacheKey, graphic);
-        
-        return File(graphic, "image/png");
-    }
-    
-    [HttpGet("status/greeting")]
-    public async Task<IActionResult> GetGreetingAudio()
-    {
-        var greetingPath = System.IO.File.Exists(voicemailConfig.Value.GreetingPath) ? voicemailConfig.Value.GreetingPath : voicemailConfig.Value.GreetingFallbackPath;
-        var loadResult = await System.IO.File.ReadAllBytesAsync(greetingPath);
-        
-        
-        return File(loadResult, "audio/wav");
-    }
-
 }

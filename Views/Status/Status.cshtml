@@ -9,9 +9,15 @@
     var de = new CultureInfo("de-DE");
 }
 
+<a href="/" class="back-link">
+    <svg class="icon" focusable="false">
+        <use href="#i-back" />
+    </svg> @Translations["Common.Back"]
+</a>
+
 <section>
     <h2 class="secondary">@Translations["Page.Status.Titles.Sip"]</h2>
-    <dl>
+    <dl class="card">
         <div>
             <dt>@Translations["Page.Status.Connection"]</dt>
             <dd class="@Model.IsRegistered.ToString()">
@@ -43,8 +49,35 @@
 </section>
 
 <section>
+    <h2 class="secondary">@Translations["Page.Status.Titles.Ntfy"]</h2>
+    <dl class="card">
+        <div>
+            <dt>@Translations["Page.Status.NtfyEnabled"]</dt>
+            <dd class="@(Model.NtfyEnabled.ToString())">
+                @(Model.NtfyEnabled ? Translations["Common.Status.True"] : Translations[ "Common.Status.False"])
+            </dd>
+        </div>
+        @if (Model.NtfyEnabled)
+        {
+            <div>
+                <dt>@Translations["Page.Status.NtfyTopic"]</dt>
+                <dd>
+                    @Model.NtfyTopic
+                </dd>
+            </div>
+            <div>
+                <dt>@Translations["Page.Status.NtfyQR"]</dt>
+                <dd>
+                    <img src="/status/ntfyqr" class="ntfy-qr" alt="ntfy qr" />
+                </dd>
+            </div>
+        }
+    </dl>
+</section>
+
+<section>
     <h2 class="secondary">@Translations["Page.Status.Titles.SipConfig"]</h2>
-    <dl>
+    <dl class="card">
         <div>
             <dt>@Translations["Page.Status.RegistrarHost"]</dt>
             <dd>
@@ -74,7 +107,7 @@
 
 <section>
     <h2 class="secondary">@Translations["Sip.Status.Titles.VoicemailConfig"]</h2>
-    <dl>
+    <dl class="card">
         <div>
             <dt>@Translations["Page.Status.DataDir"]</dt>
             <dd>
@@ -90,7 +123,7 @@
         <div>
             <dt>@Translations["Page.Status.GreetingSource"]</dt>
             <dd>
-                <audio controls src="/status/greeting"></audio>
+                <audio preload="metadata" controls src="/status/greeting"></audio>
             </dd>
         </div>
         <div>
@@ -122,7 +155,7 @@
 
 <section>
     <h2 class="secondary">@Translations["Page.Status.Titles.Call"]</h2>
-    <dl>
+    <dl class="card">
         <div>
             <dt>@Translations["Page.Status.CallActive"]</dt>
             <dd class="@(Model.CallActive.ToString())">
@@ -148,26 +181,27 @@
 </section>
 
 <section>
-    <h2 class="secondary">@Translations["Page.Status.Titles.Ntfy"]</h2>
-    <dl>
+    <h2 class="secondary">@Translations["Page.Status.Titles.RateLimit"]</h2>
+    <dl class="card">
         <div>
-            <dt>@Translations["Page.Status.NtfyEnabled"]</dt>
-            <dd class="@(Model.NtfyEnabled.ToString())">
-                @(Model.NtfyEnabled ? Translations["Common.Status.True"] : Translations[ "Common.Status.False"])
+            <dt>@Translations["Page.Status.RateLimitEnabled"]</dt>
+            <dd class="@(Model.RateLimitEnabled.ToString())">
+                @(Model.RateLimitEnabled ? Translations["Common.Status.True"] : Translations[ "Common.Status.False"])
             </dd>
         </div>
-        @if (Model.NtfyEnabled)
+        @if (Model.RateLimitEnabled)
         {
             <div>
-                <dt>@Translations["Page.Status.NtfyTopic"]</dt>
+                <dt>@Translations["Page.Status.RateLimitTimeframe"]</dt>
                 <dd>
-                    @Model.NtfyTopic
+                    @Model.RateLimitTimeframeMinutes
+                    min.
                 </dd>
             </div>
             <div>
-                <dt>@Translations["Page.Status.NtfyQR"]</dt>
+                <dt>@Translations["Page.Status.RateLimitCallLimit"]</dt>
                 <dd>
-                    <img src="/status/ntfyqr" class="ntfy-qr" alt="ntfy qr" />
+                    @Model.RateLimitCallsPerTimeframe
                 </dd>
             </div>
         }

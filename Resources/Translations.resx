@@ -139,9 +139,60 @@
         <value>Delete all voicemails</value>
     </data>
     <data name="Common.Back" xml:space="preserve">
-        <value>Back</value>
+        <value>Back to homepage</value>
     </data>
     <data name="Timing.DaysAgo" xml:space="preserve">
         <value>{0} days ago</value>
+    </data>
+    <data name="Page.Status.Titles.RateLimit" xml:space="preserve">
+        <value>Call rate limiter (spam protection)</value>
+    </data>
+    <data name="Page.Status.RateLimitEnabled" xml:space="preserve">
+        <value>Limiter active</value>
+    </data>
+    <data name="Page.Status.RateLimitTimeframe" xml:space="preserve">
+        <value>Zeitfenster</value>
+    </data>
+    <data name="Page.Status.RateLimitCallLimit" xml:space="preserve">
+        <value>Calls per Timeframe</value>
+    </data>
+    <data name="Page.Details.Titles.Audio" xml:space="preserve">
+        <value>Audio recording</value>
+    </data>
+    <data name="Page.Details.VoicemailType.Voicemail" xml:space="preserve">
+        <value>Voicemail</value>
+    </data>
+    <data name="Page.Details.VoicemailType.MissedCall" xml:space="preserve">
+        <value>Missed call</value>
+    </data>
+    <data name="Page.Details.Titles.Call" xml:space="preserve">
+        <value>Call</value>
+    </data>
+    <data name="Page.Details.Titles.CallDetails" xml:space="preserve">
+        <value>Call details</value>
+    </data>
+    <data name="Page.Details.CallType" xml:space="preserve">
+        <value>Type</value>
+    </data>
+    <data name="Page.Details.SipAddress" xml:space="preserve">
+        <value>SIP address</value>
+    </data>
+    <data name="Page.Details.Title" xml:space="preserve">
+        <value>Call details</value>
+    </data>
+    <data name="Page.Details.Timestamp" xml:space="preserve">
+        <value>Timestamp</value>
+    </data>
+    <data name="Page.Details.HasRecording" xml:space="preserve">
+        <value>Has recording</value>
+    </data>
+    <data name="Page.Details.CallerHandle" xml:space="preserve">
+        <value>Caller</value>
+    </data>
+    <data name="Page.Details.Actions.Unread" xml:space="preserve">
+        <value>Mark as unread</value>
+    </data>
+    <data name="Page.Details.Actions.Delete" xml:space="preserve">
+        <value>Delete</value>
     </data>
 </root>

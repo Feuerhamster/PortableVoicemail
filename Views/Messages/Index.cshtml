@@ -11,6 +11,11 @@
     var de = new CultureInfo("de-DE");
 }
 
+@if (Model.Count < 1)
+{
+    <i>Keine Voicemails vorhanden</i>
+}
+
 @foreach (var mails in Model.GroupBy(m => m.Timestamp.ToLocalTime().Date).OrderByDescending(d => d.Key))
 {
     var label = mails.Key == today ? Translations["Timing.Today"] : mails.Key == today.AddDays(-1) ? Translations["Timing.Yesterday"] : null;
@@ -18,12 +23,12 @@
         <h2>
             @if (label != null)
             {
-                <span>@label</span>
+                <span class="data-primary">@label</span>
             }
             <time>@mails.Key.ToString("dddd, dd.MM.yyyy", de)</time>
         </h2>
         
-        <ul>
+        <ul class="card">
             @foreach (var mail in mails)
             {
                 <li class="voicemail">

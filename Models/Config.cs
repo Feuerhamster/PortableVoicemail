@@ -77,8 +77,8 @@ public class NtfyConfig
     public const string ConfigKey = "Ntfy";
     
     public string Url { get; set; } = "https://ntfy.sh";
-    
-    public bool Enabled { get; set; }
+
+    public bool Enabled { get; set; } = false;
     
     [StringLength(31, MinimumLength = 1)]
     [RegularExpression("^[A-Za-z0-9_-]+$",

@@ -6,6 +6,8 @@ Built mainly for chaos computer club events and the phone systems there but it i
 
 ![webinterface screenshot](screenshot.png)
 
+Built with ASP.NET Core (.NET 10) MVC + SipSorcery
+
 ## Features
 - **Works with:** Eventphone/EPVPN & FritzBox
 - **Highly configurable:** Custom greeting-announcement, save missed calls, answering timeout, recording limits and more
@@ -19,9 +21,54 @@ Built mainly for chaos computer club events and the phone systems there but it i
 
 ## Installation & Usage
 
-### docker compose
+### Docker Compose quickstart
 
-### 
+Easiest way to use PortableVoicemail is with docker compose.  
+Just copy the section down below, replace the values and start up.  
+The app will start on Port `8080`.
+
+**There is currently no built in authentication for the webinterface, you should put it behind a webserver with basic auth or an oauth proxy!**
+
+```yaml
+services:
+  portable_voicemail:
+    image: ghcr.io/feuerhamster/portable-voicemail:main
+    environment:
+      Sip__Registrar: Hostname
+      Sip__Username: XXXX
+      Sip__Password: XXXX
+    network_mode: host
+    volumes:
+      - "./data/:/app/data/"
+```
+
+### Usage with Eventphone
+
+There are two ways to use the voicemail with Eventphone.
+
+#### As forward (usually the most reasonable variant)
+PortableVoicemail needs its own SIP account, you redirect your calls from your other extension to this one after a timeout.
+
+1. Create a new SIP Extension in Guru3 specifically for your voicemail
+2. Start the container with the sip credentials
+3. Go into your main extensions settings
+4. Under **Call forwarding** set *Forward mode* to *Active*
+5. Put your voicemail's extension in *To extension*
+6. Set *Activate forward after* to the timeout you want for the voicemail to pick up
+7. You can leave the forward active all the time, it will only kick in after the timeout
+
+#### In a callgroup
+
+1. Create a new SIP Extension in Guru3 specifically for your voicemail
+2. Set the env variable `Voicemail__AnswerAfterSeconds` to the number of seconds you want the voicemail to pick up. This is basically the timeout from the forward. You have to configure it here separately because PortableVoicemail picks up instantly by default, which is correct if it works with a forward, but in a callgroup it gets the call directly, so you need this.
+3. Start the container with the sip credentials
+4. Add the voicemail's extension to your callgroup
+
+### Enable push notifications
+
+1. Start the container with `Ntfy__Enabled` set to `true`
+2. Go into the webinterface and click on the status in the titlebar
+3. You will see a convenient qr code to scan with your phone
 
 ## Configuration
 
@@ -38,9 +85,6 @@ For more details, see: https://learn.microsoft.com/en-us/aspnet/core/fundamental
 
 In the webinterface, click the "Status" in the titlebar or go to `/status` in the browser.
 There you find a debug page with all relevant options.
-
-> **Tip:** There is also a convenient QR Code to scan with your phone for the ntfy notifications.
-
 
 ### Integrated Greeting announcements
 PortableVoicemail ships with three text to speech audio greetings.
@@ -69,7 +113,7 @@ You can record your own audio and use it:
 | `Registrar` | *(required)* | SIP server to register with|
 | `Username` | *(required)* | SIP account username|
 | `Password` | *(required)* | SIP account password|
-| `RegistrationExpirySeconds` | `300` | How often the registration is refreshed (60–3600)|
+| `RegistrationExpirySeconds` | `600` | How often the registration is refreshed (60–3600)|
 | `ListenPort` | `5060` | Local SIP listening port (1–65535)|
 | `RtpPort` | `40000` | RTP port for audio; RTCP uses the next port (1024–65534) |
 | `PublicIp` | *(auto-detect)* | Public IPv4 for NAT deployments; empty = auto-detect |

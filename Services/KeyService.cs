@@ -43,9 +43,11 @@ public class KeyService : IKeyService {
 		secret = this.GenerateRandomSecureUniqueString(32);
 		logger.LogWarning("No main secret provided in config or file, using a randomly generated one now and save it to data directory");
 		
+		this._mainSecret = Encoding.UTF8.GetBytes(secret);
+		
 		this.NtfySecret = this.GenerateDerivedSecret("ntfy-topic", 32);
 		
-		File.WriteAllBytes(secretPath, Encoding.UTF8.GetBytes(secret));
+		File.WriteAllBytes(secretPath, this._mainSecret);
 	}
 
 	/// <summary>

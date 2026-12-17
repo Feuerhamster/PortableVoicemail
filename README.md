@@ -10,7 +10,7 @@ It is built with ASP.NET Core (.NET 10) MVC + SipSorcery.
 ## Features
 - **Works with:** Eventphone/EPVPN & FritzBox (I tested with those, should probably work with any standard sip server)
 - **Highly configurable:** Custom greeting-announcement, save missed calls, answering timeout, recording limits and more
-- **Integrated greetings:** Ships with three generic but high quality integrated audio greetings for your voicemail
+- **Integrated greetings:** Ships with three generic but high quality integrated audio greetings for your voicemail in 3 voices (androgynous, feminine, masculine)
 - **Nice Webinterface:** A user-friendly and simple webinterface with a design inspired by 40C3
 - **No Database required:** Everything is stored on disk with a configurable directory
 - **Privacy-Abort:** Callers can press 0 on their phone during a recording to cancel and delete the voicemail
@@ -18,7 +18,6 @@ It is built with ASP.NET Core (.NET 10) MVC + SipSorcery.
 - **Spam protection:** Integrated rate limiter for calls with sensible defaults
 - **Optional authentication:** Enable or disable password auth or use your own webserver/oauth-proxy for the webinterface.
 - **Open-Source:** Do what you want with it, and feel free to contribute
-- Already prepared with generic but high quality greeting-announcements in 3 voices (androgynous, feminine, masculine)
 
 ## Installation & Usage
 

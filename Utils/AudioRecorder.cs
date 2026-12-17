@@ -7,9 +7,10 @@ namespace PortableVoicemail.Utils;
 /// <summary>
 /// Thread safe wave audio recorder
 /// </summary>
-public sealed class AudioRecorder(string wavFilePath, int maxRecordingSeconds)
+public sealed class AudioRecorder(string wavFilePath, int maxRecordingSeconds, int recordingVolumePercent)
 {
     private readonly object _writeLock = new();
+    private readonly double _gain = recordingVolumePercent / 100.0;
 
     private WaveFileWriter? _wavWriter;
     private long _bytesWritten;
@@ -45,6 +46,11 @@ public sealed class AudioRecorder(string wavFilePath, int maxRecordingSeconds)
             samples[i] = mediaFormat == SDPWellKnownMediaFormatsEnum.PCMA
                 ? ALawDecoder.ALawToLinearSample(data[i])
                 : MuLawDecoder.MuLawToLinearSample(data[i]);
+
+            if (_gain != 1.0)
+            {
+                samples[i] = (short)Math.Clamp(samples[i] * _gain, short.MinValue, short.MaxValue);
+            }
         }
 
         lock (_writeLock)

@@ -105,6 +105,9 @@
     <data name="Page.Status.MinRecordingSeconds" xml:space="preserve">
         <value>Min. recording time</value>
     </data>
+    <data name="Page.Status.RecordingVolumePercent" xml:space="preserve">
+        <value>Recording volume</value>
+    </data>
     <data name="Page.Status.SaveVoicemailsWithoutRecording" xml:space="preserve">
         <value>Save calls without audio</value>
     </data>

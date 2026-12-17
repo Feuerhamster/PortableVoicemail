@@ -72,7 +72,7 @@ internal class VoicemailCall(
     public event Action<Guid>? IntentionallyAborted;
     
     private MediaSessionHelper? _mediaSession;
-    private readonly AudioRecorder _recorder = new(draft.AudioFilePath, config.MaxRecordingSeconds);
+    private readonly AudioRecorder _recorder = new(draft.AudioFilePath, config.MaxRecordingSeconds, config.RecordingVolumePercent);
     private readonly CancellationTokenSource _recordingCt = new();
     
     private bool _privacyAbortTriggered = false;

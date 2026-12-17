@@ -8,13 +8,15 @@ It is built with ASP.NET Core (.NET 10) MVC + SipSorcery.
 ![webinterface screenshot](screenshot.png)
 
 ## Features
-- **Works with:** Eventphone/EPVPN & FritzBox
+- **Works with:** Eventphone/EPVPN & FritzBox (I tested with those, should probably work with any standard sip server)
 - **Highly configurable:** Custom greeting-announcement, save missed calls, answering timeout, recording limits and more
+- **Integrated greetings:** Ships with three generic but high quality integrated audio greetings for your voicemail
 - **Nice Webinterface:** A user-friendly and simple webinterface with a design inspired by 40C3
 - **No Database required:** Everything is stored on disk with a configurable directory
 - **Privacy-Abort:** Callers can press 0 on their phone during a recording to cancel and delete the voicemail
 - **Push-Notifications:** Use [ntfy.sh](https://ntfy.sh/) to get push notifications
 - **Spam protection:** Integrated rate limiter for calls with sensible defaults
+- **Optional authentication:** Enable or disable password auth or use your own webserver/oauth-proxy for the webinterface.
 - **Open-Source:** Do what you want with it, and feel free to contribute
 - Already prepared with generic but high quality greeting-announcements in 3 voices (androgynous, feminine, masculine)
 
@@ -98,7 +100,9 @@ You can record your own audio and use it:
 2. Put it into the mounted data directory (`/app/data/` mount of the container)
 3. You can verify the correct file by opening the web interface and clicking on the "status" in the titlebar.
 
-> **Tip:** Since PortableVoicemail has an integrated privacy abort feature, you should mention that in your recording
+> **Tip:** Since PortableVoicemail has an integrated privacy abort feature (press 0 to delete recording), you should mention that in your greeting.
+> Also the default greeting has a short intro sound so caller's don't get confused that this isn't a human picking up.
+> I recommend you doing the same and inserting something with an audio editor. Also make sure to normalize the volume level of your recording.
 
 ## Advanced configuration
 For more options and detailed instructions, please see [CONFIGURATION.md](CONFIGURATION.md)

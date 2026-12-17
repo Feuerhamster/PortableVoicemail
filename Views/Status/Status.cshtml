@@ -138,6 +138,12 @@
             </dd>
         </div>
         <div>
+            <dt>@Translations["Page.Status.RecordingVolumePercent"]</dt>
+            <dd>
+                @(Model.RecordingVolumePercent)%
+            </dd>
+        </div>
+        <div>
             <dt>@Translations["Page.Status.SaveVoicemailsWithoutRecording"]</dt>
             <dd class="@(Model.SaveVoicemailsWithoutRecording.ToString())">
                 @(Model.SaveVoicemailsWithoutRecording ? Translations["Common.Status.True"] : Translations[ "Common.Status.False"])

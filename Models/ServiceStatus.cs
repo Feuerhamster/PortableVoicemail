@@ -48,6 +48,7 @@ public record ServiceStatus(SipConfig sip, VoicemailConfig voicemail, VoicemailR
     // recording limits (VoicemailConfig)
     public int MaxRecordingSeconds => voicemail.MaxRecordingSeconds;
     public int MinRecordingSeconds => voicemail.MinRecordingSeconds;
+    public int RecordingVolumePercent => voicemail.RecordingVolumePercent;
     public bool SaveVoicemailsWithoutRecording => voicemail.SaveVoicemailsWithoutRecording;
     public int AnswerAfterSeconds => voicemail.AnswerAfterSeconds;
     

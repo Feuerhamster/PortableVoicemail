@@ -111,6 +111,9 @@
     <data name="Page.Status.MinRecordingSeconds" xml:space="preserve">
         <value>Min. Aufnahmezeit</value>
     </data>
+    <data name="Page.Status.RecordingVolumePercent" xml:space="preserve">
+        <value>Aufnahme-Lautstärke</value>
+    </data>
     <data name="Page.Status.PublicIp" xml:space="preserve">
         <value>Öffentliche IP</value>
     </data>

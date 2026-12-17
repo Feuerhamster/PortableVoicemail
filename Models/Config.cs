@@ -58,11 +58,14 @@ public class VoicemailConfig
 
     public int AnswerAfterSeconds { get; set; } = 8;
 
-    [Range(1, 3600, ErrorMessage = "range")]
+    [Range(1, 600, ErrorMessage = "range")]
     public int MaxRecordingSeconds { get; set; } = 120;
     
-    [Range(0, 60, ErrorMessage = "range")]
+    [Range(1, 30, ErrorMessage = "range")]
     public int MinRecordingSeconds { get; set; } = 2;
+
+    [Range(10, 500, ErrorMessage = "range")]
+    public int RecordingVolumePercent { get; set; } = 150;
 
     public bool SaveVoicemailsWithoutRecording { get; set; } = true;
 }
@@ -80,7 +83,7 @@ public class NtfyConfig
 
     public bool Enabled { get; set; } = false;
     
-    [StringLength(31, MinimumLength = 1)]
+    [StringLength(30, MinimumLength = 1)]
     [RegularExpression("^[A-Za-z0-9_-]+$",
         ErrorMessage = "TopicName has to comply to ^[A-Za-z0-9_-]+$")]
     public string TopicName { get; set; } = "portable_voicemail";

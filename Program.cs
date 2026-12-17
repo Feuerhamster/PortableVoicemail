@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.DataProtection;
+using PortableVoicemail.Models;
+using PortableVoicemail.Resources;
 using PortableVoicemail.Services;
 using PortableVoicemail.Setup;
 using SIPSorcery;
@@ -6,7 +8,11 @@ using SIPSorcery;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllersWithViews().AddViewLocalization();
+builder.Services.AddControllersWithViews()
+    .AddViewLocalization()
+    .AddDataAnnotationsLocalization(options =>
+        options.DataAnnotationLocalizerProvider = (type, factory) =>
+            factory.Create(typeof(Translations)));
 
 builder.Services.AddMemoryCache();
 
@@ -19,6 +25,8 @@ builder.Services.AddSingleton<IStorageService, StorageService>();
 builder.Services.AddSingleton<IStatusService, StatusService>();
 builder.Services.AddSingleton<IKeyService, KeyService>();
 builder.Services.AddCallManagement();
+
+builder.Services.AddAuthSetup(builder.Configuration);
 
 var app = builder.Build();
 
@@ -36,7 +44,10 @@ if (!app.Environment.IsDevelopment())
 
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
+app.UseAntiforgery();
+app.UseRateLimiter();
 
 app.UseRequestLocalization();
 

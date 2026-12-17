@@ -364,6 +364,16 @@ button.delete:hover {
 }
 
 
+button.warning {
+    background-color: color-mix(in srgb, var(--c6), transparent 80%);
+    color: var(--c6);
+}
+
+button.warning:hover {
+    background-color: color-mix(in srgb, var(--c6), transparent 75%);
+}
+
+
 a.back-link {
     text-decoration: none;
     display: flex;
@@ -415,4 +425,54 @@ dd.audio-voicemail {
 
 dd.missed-call {
     color: var(--c4);
+}
+
+form.login {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    gap: 15px;
+}
+
+form.login input {
+    padding: 15px 20px;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-family: inherit;
+    
+    border: 2px solid var(--color-border);
+    
+    color: var(--cA);
+    background-color: var(--color-bg-acc);
+    outline: none;
+    
+    transition: border-color 0.12s ease;
+}
+
+form.login label {
+    font-weight: bold;
+    font-size: 1rem;
+    padding-left: 5px;
+}
+
+form.login input:hover {
+    border: 2px solid var(--c2);
+}
+
+form.login input:focus {
+    border: 2px solid var(--c7);
+}
+
+.validation-summary-errors {
+    display: flex;
+}
+
+.validation-summary-errors ul {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    color: var(--c4);
+    font-weight: bold;
+    padding-left: 5px;
 }

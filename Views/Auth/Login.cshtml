@@ -1,0 +1,21 @@
+@using Microsoft.Extensions.Localization
+@using PortableVoicemail.Resources
+@model LoginModel
+
+@inject IStringLocalizer<Translations> Translations
+
+@{
+    ViewData["Title"] = Translations["Page.Login.Title"];
+}
+
+<form asp-action="Login" method="post" asp-route-returnUrl="@ViewData["ReturnUrl"]" class="login">
+    <label asp-for="Password">
+    </label>
+    <input asp-for="Password" autocomplete="current-password" type="password" placeholder="@(Translations["Page.Login.Password"])..." />
+
+    <div asp-validation-summary="All"></div>
+    
+    <button type="submit">
+        @Translations["Page.Login.Submit"]
+    </button>
+</form>

@@ -22,6 +22,7 @@ public class StatusService(
     IStorageService storage,
     IOptions<SipConfig> sipConfig,
     IOptions<VoicemailConfig> voicemailConfig,
+    IOptions<AuthConfig>  authConfig,
     INtfyService ntfyService,
     ILogger<StatusService> logger,
     IOptions<VoicemailRateLimitConfig> voicemailRateLimitConfig,
@@ -61,7 +62,13 @@ public class StatusService(
         
         var greetingPath = File.Exists(voicemailConfig.Value.GreetingPath) ? voicemailConfig.Value.GreetingPath : voicemailConfig.Value.GreetingFallbackPath;
         
-        var status = new ServiceStatus(sipConfig.Value, voicemailConfig.Value, voicemailRateLimitConfig.Value, ntfyService, greetingPath);
+        var status = new ServiceStatus(
+            sipConfig.Value,
+            voicemailConfig.Value,
+            voicemailRateLimitConfig.Value,
+            authConfig.Value,
+            ntfyService,
+            greetingPath);
 
         cache.Set(CacheKey, status);
         return status;

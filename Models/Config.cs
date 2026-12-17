@@ -104,3 +104,10 @@ public class VoicemailRateLimitConfig
     [Range(2, 20, ErrorMessage = "range exceeded, limit exists to prevent ux fuckups")]
     public int CallsPerTimeframe { get; set; } = 3;
 }
+
+public class AuthConfig
+{
+    public const string ConfigKey = "Auth";
+    public bool Enabled { get; set; } = false;
+    public string? Password { get; set; }
+}

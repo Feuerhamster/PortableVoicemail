@@ -198,4 +198,28 @@
     <data name="Page.Details.Actions.Delete" xml:space="preserve">
         <value>Delete</value>
     </data>
+    <data name="Page.Login.Password" xml:space="preserve">
+        <value>Password</value>
+    </data>
+    <data name="Page.Login.Submit" xml:space="preserve">
+        <value>Log in</value>
+    </data>
+    <data name="Page.Login.WrongPassword" xml:space="preserve">
+        <value>Wrong password</value>
+    </data>
+    <data name="Page.Status.Actions.Logout" xml:space="preserve">
+        <value>Log out</value>
+    </data>
+    <data name="Page.Status.Titles.Auth" xml:space="preserve">
+        <value>Authentication</value>
+    </data>
+    <data name="Page.Status.AuthEnabled" xml:space="preserve">
+        <value>Login Enabled</value>
+    </data>
+    <data name="Page.Login.Error.Required" xml:space="preserve">
+        <value>Required</value>
+    </data>
+    <data name="Page.Login.Error.Length" xml:space="preserve">
+        <value>Too long</value>
+    </data>
 </root>

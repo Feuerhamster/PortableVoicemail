@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
@@ -8,9 +9,11 @@ using PortableVoicemail.Utils;
 namespace PortableVoicemail.Controllers;
 
 [Route("status")]
+[Authorize]
 public class StatusController(IStorageService storage, IStatusService status, INtfyService ntfy, IOptions<VoicemailConfig> voicemailConfig, IMemoryCache cache, IWebHostEnvironment env) : Controller
 {
     [HttpGet("healthcheck")]
+    [AllowAnonymous]
     public IActionResult Healthcheck()
     {
         var s = status.GetStatus();

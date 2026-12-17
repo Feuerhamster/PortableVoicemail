@@ -19,11 +19,9 @@ public static class LocalizationSetup
         
         var language = configuration["DefaultLanguage"] ?? "en";
         var defaultCulture = SupportedCultures.FirstOrDefault(c => c.Name == language) ?? SupportedCultures[1];
-
-        // Global default für alle Threads ohne eigene Culture (z.B. Hintergrund-Services)
+        
         CultureInfo.DefaultThreadCurrentCulture = defaultCulture;
         CultureInfo.DefaultThreadCurrentUICulture = defaultCulture;
-
         
         services.Configure<RequestLocalizationOptions>(options =>
         {

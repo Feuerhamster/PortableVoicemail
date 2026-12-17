@@ -207,6 +207,27 @@
     </dl>
 </section>
 
+<section>
+    <h2 class="secondary">@Translations["Page.Status.Titles.Auth"]</h2>
+    <dl class="card">
+        <div>
+            <dt>@Translations["Page.Status.AuthEnabled"]</dt>
+            <dd class="@(Model.AuthEnabled.ToString())">
+                @(Model.AuthEnabled ? Translations["Common.Status.True"] : Translations[ "Common.Status.False"])
+            </dd>
+        </div>
+    </dl>
+    
+    @if (Model.AuthEnabled)
+    {
+        <form asp-controller="Auth" asp-action="Logout" method="post">
+            <button type="submit" class="warning">
+                @Translations["Page.Status.Actions.Logout"]
+            </button>
+        </form>
+    }
+</section>
+
 <form asp-controller="Messages" asp-action="DeleteAll" method="post" onsubmit="return confirm('@Translations["Page.Status.Actions.DeleteAll"]?');">
     <button type="submit" class="delete">
         @Translations["Page.Status.Actions.DeleteAll"]

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
@@ -8,6 +9,7 @@ using PortableVoicemail.Utils;
 namespace PortableVoicemail.Controllers;
 
 [Route("/")]
+[Authorize]
 public class MessagesController(IStorageService storage, ILogger<MessagesController> logger, IWebHostEnvironment env) : Controller
 {
     [HttpGet("")]

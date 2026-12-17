@@ -3,7 +3,7 @@ using PortableVoicemail.Services;
 namespace PortableVoicemail.Models;
 
 /// <summary>Immutable snapshot of the answering machine's runtime state.</summary>
-public record ServiceStatus(SipConfig sip, VoicemailConfig voicemail, VoicemailRateLimitConfig rateLimit, INtfyService ntfyService, string greetingPath)
+public record ServiceStatus(SipConfig sip, VoicemailConfig voicemail, VoicemailRateLimitConfig rateLimit, AuthConfig AuthConfig, INtfyService ntfyService, string greetingPath)
 {
     // registration
     public bool IsRegistered { get; private set; }
@@ -59,4 +59,6 @@ public record ServiceStatus(SipConfig sip, VoicemailConfig voicemail, VoicemailR
     public bool RateLimitEnabled => rateLimit.Enabled;
     public int RateLimitTimeframeMinutes => rateLimit.TimeframeMinutes;
     public int RateLimitCallsPerTimeframe =>  rateLimit.CallsPerTimeframe;
+
+    public bool AuthEnabled => AuthConfig.Enabled;
 }

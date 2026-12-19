@@ -225,4 +225,7 @@
     <data name="Page.Login.Error.Required" xml:space="preserve">
         <value>Notwendig</value>
     </data>
+    <data name="Page.Status.NtfyPublicWebinterfaceUrl" xml:space="preserve">
+        <value>Öffentliche Web-Adresse</value>
+    </data>
 </root>

@@ -70,6 +70,15 @@
                     <img src="/status/ntfyqr" class="ntfy-qr" alt="ntfy qr" />
                 </dd>
             </div>
+            @if (Model.PublicWebinterfaceUrl != null)
+            {
+                <div>
+                    <dt>@Translations["Page.Status.NtfyPublicWebinterfaceUrl"]</dt>
+                    <dd>
+                        @Model.PublicWebinterfaceUrl
+                    </dd>
+                </div>
+            }
         }
     </dl>
 </section>

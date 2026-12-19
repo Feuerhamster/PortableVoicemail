@@ -225,4 +225,7 @@
     <data name="Page.Login.Error.Length" xml:space="preserve">
         <value>Too long</value>
     </data>
+    <data name="Page.Status.NtfyPublicWebinterfaceUrl" xml:space="preserve">
+        <value>Public web url</value>
+    </data>
 </root>

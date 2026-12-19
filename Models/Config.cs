@@ -89,6 +89,18 @@ public class NtfyConfig
     public string TopicName { get; set; } = "portable_voicemail";
     
     public string? Token { get; set; }
+    
+    public string? PublicWebinterfaceUrl { get; set; } = null;
+
+    public string? GetNotificationClickUrl(Guid id)
+    {
+        if (PublicWebinterfaceUrl == null) return null;
+        
+        var baseUri = new Uri(this.PublicWebinterfaceUrl);
+        var full = new Uri(baseUri, id.ToString());
+
+        return full.ToString();
+    }
 }
 
 /// <summary>

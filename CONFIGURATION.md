@@ -48,6 +48,7 @@ There you find a debug page with all relevant options.
 | `Url` | `https://ntfy.sh` | ntfy server, point this to a self-hosted instance if you have one|
 | `TopicName` | `portable_voicemail` | Topic to publish to (1-30 chars, only camel/snake/kebab case, numbers and letters only) |
 | `Token` | *(none)* | Optional token if the topic requires authentication|
+| `PublicWebinterfaceUrl`        | `null`         | The public address of your PortableVoicemail instance webinerface. This is used for the url redirect when clicking on a push notification |
 
 
 ### `Auth` Authentication options

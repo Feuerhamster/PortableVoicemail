@@ -85,9 +85,11 @@ Please set the `Voicemail__AnswerAfterSeconds` option, because by default Portab
 
 ### Enable push notifications
 
-1. Start the container with `Ntfy__Enabled` set to `true`
-2. Go into the webinterface and click on the status in the titlebar
-3. You will see a convenient qr code to scan with your phone
+1. Set `Ntfy__Enabled` set to `true`
+2. Set `Ntfy__PublicWebinterfaceUrl` to the url your PortableVoicemail webinterface is reachable for you in the network. This is used so you can be redirected to the voicemails when clicking the push notifications. If you don't set it, it will default to null and your push notifications don't redirect on click.
+3. Restart the container
+4. Go into the webinterface and click on the status in the titlebar
+5. You will see a convenient qr code to scan with your phone
 
 ### Integrated Greeting announcements
 PortableVoicemail ships with three text to speech audio greetings.

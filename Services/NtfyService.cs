@@ -25,6 +25,7 @@ public interface INtfyService
     public Uri TopicUrl { get; }
     
     public bool IsEnabled { get; }
+    public string? PublicWebinterfaceUrl { get; }
 }
 
 public class NtfyService : INtfyService
@@ -40,6 +41,8 @@ public class NtfyService : INtfyService
     public bool IsEnabled => _config.Enabled;
     
     public Uri TopicUrl { get; private set; }
+    
+    public string? PublicWebinterfaceUrl { get; private set; }
 
     private readonly IStringLocalizer<Translations> _localizer;
 
@@ -57,6 +60,8 @@ public class NtfyService : INtfyService
         this.FullTopic = this.GenerateSecureTopic(this._config.TopicName);
 
         this.TopicUrl = new Uri(this._httpClient.BaseAddress, this.FullTopic);
+        
+        this.PublicWebinterfaceUrl = this._config.PublicWebinterfaceUrl;
         
         if (!string.IsNullOrWhiteSpace(this._config.Token))
         {
@@ -105,6 +110,11 @@ public class NtfyService : INtfyService
             Title = this._localizer.GetString("Notifications.Title"),
             Message = message,
         };
+
+        if (_config.PublicWebinterfaceUrl != null)
+        {
+            payload.Click = _config.GetNotificationClickUrl(metadata.Id);
+        }
 
         using var response = await this._httpClient.PostAsJsonAsync(string.Empty, payload, cancellationToken: ct);
 

@@ -55,6 +55,7 @@ public record ServiceStatus(SipConfig sip, VoicemailConfig voicemail, VoicemailR
     // ntfy notifications (NtfyConfig)
     public bool NtfyEnabled => ntfyService.IsEnabled;
     public string NtfyTopic => ntfyService.FullTopic;
+    public string? PublicWebinterfaceUrl => ntfyService.PublicWebinterfaceUrl;
     
     // rate limits
     public bool RateLimitEnabled => rateLimit.Enabled;

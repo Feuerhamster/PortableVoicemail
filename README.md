@@ -36,12 +36,18 @@ services:
       Sip__Password: XXXX
       Auth__Enabled: true # disable if you use an oauth proxy
       Auth__Password: XXX # set your password for the webinterface here
-    network_mode: host
+    ports:
+      - 8080:8080/tcp
+      - 5060:5060/udp
+      - 5060:5060/tcp
+      - 40000-40001:40000-40001/udp
     volumes:
       - "./data/:/app/data/"
 ```
 
 You can overwrite the default port with the `ASPNETCORE_HTTP_PORTS` env variable.
+
+If you want to run a second instance on the same host, change the ports and also set the `Sip__ListenPort` and `Sip__RtpPort` accordingly
 
 ### Usage with Eventphone
 

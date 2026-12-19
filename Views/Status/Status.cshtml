@@ -234,7 +234,7 @@
     }
 </section>
 
-<form asp-controller="Messages" asp-action="DeleteAll" method="post" onsubmit="return confirm('@Translations["Page.Status.Actions.DeleteAll"]?');">
+<form asp-controller="Status" asp-action="DeleteAll" method="post" onsubmit="return confirm('@Translations["Page.Status.Actions.DeleteAll"]?');">
     <button type="submit" class="delete">
         @Translations["Page.Status.Actions.DeleteAll"]
     </button>

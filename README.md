@@ -38,16 +38,13 @@ services:
       Auth__Password: XXX # set your password for the webinterface here
     ports:
       - 8080:8080/tcp
-      - 5060:5060/udp
-      - 5060:5060/tcp
-      - 40000-40001:40000-40001/udp
     volumes:
       - "./data/:/app/data/"
 ```
 
 You can overwrite the default port with the `ASPNETCORE_HTTP_PORTS` env variable.
 
-If you want to run a second instance on the same host, change the ports and also set the `Sip__ListenPort` and `Sip__RtpPort` accordingly
+It is reccommended to run the mailbox UI behind a reverse proxy for TLS, when you do this you should make sure the 8080 port is not exposed publically. Either use the firewall of your VPS host (docker bypasses ufw) or bind the webinterface port local only by changing the `ports` bind to `127.0.0.1:8080:8080/tcp`.
 
 ### Usage with Eventphone
 

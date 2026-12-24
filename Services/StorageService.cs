@@ -191,12 +191,15 @@ public class StorageService(IOptions<VoicemailConfig> config, ILogger<StorageSer
             if (!Directory.Exists(_dataDir)) return Result.Ok();
             foreach (var folder in Directory.EnumerateDirectories(_dataDir))
             {
-                Directory.Delete(folder, recursive: true);
-            }
+                var idRaw = Path.GetFileName(folder);
+                if (!Guid.TryParse(idRaw, out var id))
+                {
+                    continue;
+                }
 
-            if (cache is MemoryCache concrete)
-            {
-                concrete.Clear();
+                cache.Remove(this.VoicemailCacheKey(id));
+                
+                Directory.Delete(folder, recursive: true);
             }
 
             return Result.Ok();

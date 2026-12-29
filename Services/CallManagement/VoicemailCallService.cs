@@ -251,6 +251,14 @@ public class VoicemailCallService(
     {
         if (_rateLimiter == null) return false;
 
+        if (voicemailRateLimitConfig.Value?.LimitCallerDigits != null)
+        {
+            if (caller.Number == null || caller.Number.Length > voicemailRateLimitConfig.Value.LimitCallerDigits)
+            {
+                return true;
+            }
+        }
+
         return !_rateLimiter.TryAcquire(caller.IdentityHash);
     }
 }

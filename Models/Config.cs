@@ -118,6 +118,8 @@ public class VoicemailRateLimitConfig
     
     [Range(2, 20, ErrorMessage = "range exceeded, limit exists to prevent ux fuckups")]
     public int CallsPerTimeframe { get; set; } = 3;
+
+    public int? LimitCallerDigits { get; set; } = null;
 }
 
 public class AuthConfig

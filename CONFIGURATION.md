@@ -70,4 +70,5 @@ It's a sliding window rate limiter (the default one from asp.net core), the segm
 | `Enabled` | `true` | When enabled, limit how often the voicemail can be called within a time window. Callers will get a "busy" response if they exceed the limits. |
 | `TimeframeMinutes` | `3` | Window size in minutes (2-10). |
 | `CallsPerTimeframe` | `3` | Accepted calls per window; further calls are rejected (2-20). |
+| `LimitCallerDigits` | `null` | Limit how long the number of a caller is allowed to be                |
 
